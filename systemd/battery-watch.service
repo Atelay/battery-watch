@@ -10,7 +10,7 @@ RuntimeDirectory=battery-watch
 RuntimeDirectoryMode=0755
 StateDirectory=battery-watch
 Nice=10
-# Службе нужно только читать /sys и писать в две свои папки.
+# The service only reads /sys and writes to its own two directories.
 CapabilityBoundingSet=
 NoNewPrivileges=yes
 ProtectSystem=strict

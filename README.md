@@ -104,6 +104,7 @@ If the widget has no data, check the service:
 different brightness levels.
 
 Bug reports, test results from other laptops and pull requests are welcome.
+Code comments and commit messages are written in English.
 
 To publish a release, update `version-name` in `extension/metadata.json` and
 `docs/release-notes.md`, then push a matching tag such as `v1.1.0`. GitHub

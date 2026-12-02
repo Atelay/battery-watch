@@ -1,8 +1,8 @@
 #!/usr/bin/python3 -I
-"""Battery Watch: кто сейчас расходует энергию.
+"""Battery Watch: what is using energy right now.
 
-Печатает по одной строке JSON на замер. Работает от обычного пользователя и
-только пока открыто меню расширения. С ключом --text печатает таблицу.
+Prints one JSON line per sample. Runs as a regular user and only while the
+extension menu is open. With --text it prints a table.
 """
 import configparser
 import glob
@@ -19,7 +19,7 @@ STATUS = '/run/battery-watch/status.json'
 DOCKER_SOCKET = '/var/run/docker.sock'
 INTERVAL = 3.0
 SMOOTH = 0.5
-# Сколько энергии занимает блок видеокарты относительно 3D-блока.
+# Energy use of each GPU engine relative to the 3D engine.
 ENGINE_WEIGHT = {'render': 1.0, 'gfx': 1.0, 'rcs': 1.0, 'compute': 1.0, 'ccs': 1.0,
                  'copy': 0.4, 'bcs': 0.4, 'dma': 0.4}
 VIDEO_WEIGHT = 0.4
@@ -47,7 +47,7 @@ def languages(env=os.environ):
 
 
 def find_desktop(app_id, dirs=None):
-    """(имя, иконка, показывать ли в меню) из файла .desktop или None."""
+    """(name, icon, whether to show in menus) from a .desktop file, or None."""
     for d in dirs or desktop_dirs():
         path = f'{d}/{app_id}.desktop'
         if not os.path.isfile(path):
@@ -70,7 +70,7 @@ def unescape(unit):
 
 
 def classify(path, uid):
-    """Путь cgroup -> (вид, id приложения). Виды: app, desktop, docker, session, system."""
+    """cgroup path -> (kind, app id). Kinds: app, desktop, docker, session, system."""
     leaf = unescape(os.path.basename(path))
     m = re.fullmatch(r'(?:docker-)?([0-9a-f]{64})(?:\.scope)?', leaf)
     if m:
@@ -79,7 +79,7 @@ def classify(path, uid):
     if not path.startswith(mine):
         return 'system', None
     if '/user@' not in path:
-        return 'desktop', None      # session-N.scope: Xorg и запуск сеанса
+        return 'desktop', None      # session-N.scope: Xorg and session startup
     if leaf.startswith('org.gnome.Shell@') or leaf.startswith('gnome-shell'):
         return 'desktop', None
     if leaf.startswith(('vte-spawn-', 'gnome-terminal-server')):
@@ -96,7 +96,7 @@ def classify(path, uid):
 
 
 def unit_groups(root=CGROUP):
-    """Все конечные службы и группы приложений."""
+    """All leaf services and app groups."""
     stack, out = [''], []
     while stack:
         rel = stack.pop()
@@ -137,7 +137,7 @@ def group_pids(path, root=CGROUP):
 
 
 def parse_fdinfo(text):
-    """(id клиента, {блок: наносекунды}, {блок: (такты, всего тактов)}) или None."""
+    """(client id, {engine: nanoseconds}, {engine: (cycles, total cycles)}) or None."""
     client, ns, cycles, total = None, {}, {}, {}
     for line in text.splitlines():
         if not line.startswith('drm-'):
@@ -162,7 +162,7 @@ def parse_fdinfo(text):
 
 
 def gpu_clients(pids):
-    """Клиенты видеокарты среди процессов, которые мы вправе читать."""
+    """GPU clients among the processes this user may read."""
     out = {}
     for pid in pids:
         try:
@@ -183,7 +183,7 @@ def gpu_clients(pids):
 
 
 def gpu_load(old, new, dt):
-    """Взвешенная загрузка видеокарты одним клиентом, доля от 0 до 1."""
+    """Weighted GPU load of one client, from 0 to 1."""
     load = 0.0
     for eng, val in new[1].items():
         delta = max(0, val - old[1].get(eng, val)) / 1e9 / dt
@@ -203,7 +203,7 @@ class UnixHTTP(http.client.HTTPConnection):
 
 
 def docker_names():
-    """{id: имя} запущенных контейнеров; пусто, если нет доступа к Docker."""
+    """{id: name} of running containers; empty without access to Docker."""
     try:
         conn = UnixHTTP('localhost')
         conn.request('GET', '/containers/json')
@@ -224,7 +224,7 @@ def read_status():
 
 
 def component_watts(status, gpu_total):
-    """Сколько ватт делить между программами: (процессор, видеокарта)."""
+    """Watts to split between apps: (processor, GPU)."""
     package, core, gpu = (status.get(k) for k in ('package_w', 'core_w', 'gpu_w'))
     if package is None:
         return None, None
@@ -257,7 +257,7 @@ class Scanner:
                 'pids': pid_group, 'gpu': gpu_clients(pid_group)}
 
     def describe(self, path):
-        """(ключ, вид, имя, иконка) для строки в списке."""
+        """(key, kind, name, icon) for a row in the list."""
         kind, app = classify(path, self.uid)
         if kind == 'app':
             if app not in self.desktop:
@@ -277,7 +277,7 @@ class Scanner:
         }[kind]
 
     def sample(self):
-        """Список групп с прошлого вызова или None при первом вызове."""
+        """Groups since the previous call, or None on the first call."""
         cur, prev = self.snapshot(), self.prev
         self.prev = cur
         if prev is None:
@@ -305,7 +305,7 @@ class Scanner:
             if by_path[path]['kind'] == 'app':
                 by_path[path]['pids'].append(pid)
         if cur['root'] and prev['root']:
-            # Ядро и обработка прерываний не входят ни в одну службу.
+            # The kernel and interrupt handling belong to no service.
             rest = cur['root'] - prev['root'] - seen
             row('system', 'system', 'System', None)['cpu'] += max(0, rest) / 1e6 / dt
         for cid, client in cur['gpu'].items():
@@ -346,7 +346,7 @@ class Scanner:
                 r['watts'] = round(w, 2)
             r['cpu'] = round(r['cpu'] * 100, 1)
             r['gpu'] = round(r['gpu'] * 100, 1)
-        # Без датчика сортируем по загрузке: 1% видеокарты тяжелее 1% ядра.
+        # Without a sensor, sort by load: 1% of the GPU outweighs 1% of a core.
         rows.sort(key=lambda r: (r['watts'] or 0, r['cpu'] + 2 * r['gpu']), reverse=True)
         return rows
 

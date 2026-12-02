@@ -1,12 +1,12 @@
 #!/usr/bin/python3 -I
-"""Battery Watch: системная служба измерения мощности.
+"""Battery Watch: the system service that measures power.
 
-Раз в 5 секунд читает батарею и счётчики энергии процессора (RAPL) и пишет
-усреднённый результат в /run/battery-watch/status.json.
+Reads the battery and the processor's energy counters (RAPL) every 5 seconds
+and writes the averaged result to /run/battery-watch/status.json.
 
-Счётчики RAPL доступны только root, потому что быстрые точные замеры можно
-использовать для атак по энергопотреблению (PLATYPUS). Поэтому наружу выходит
-только среднее за ~5 секунд, округлённое до 0,1 Вт.
+RAPL counters are readable only by root, because fast precise readings can be
+used for power side-channel attacks (PLATYPUS). That is why only the average
+over about 5 seconds, rounded to 0.1 W, is published.
 """
 import glob
 import json
@@ -19,10 +19,10 @@ import time
 INTERVAL = 5.0
 SAVE_EVERY = 600.0
 KEEP_DAYS = 30
-ADAPTER_EFFICIENCY = 0.88   # доля энергии из розетки, которая доходит до ноутбука
-DEFAULT_REST_W = 4.5        # экран и остальное железо, пока нет калибровки
-BRIGHTNESS_SPAN_W = 3.0     # разница между минимальной и полной яркостью
-CALIBRATED_SAMPLES = 60     # 60 замеров по 5 секунд = 5 минут от батареи
+ADAPTER_EFFICIENCY = 0.88   # share of wall energy that reaches the laptop
+DEFAULT_REST_W = 4.5        # screen and other hardware until calibration is done
+BRIGHTNESS_SPAN_W = 3.0     # difference between minimum and full brightness
+CALIBRATED_SAMPLES = 60     # 60 samples of 5 seconds = 5 minutes on battery
 BUCKETS = 5
 
 
@@ -42,7 +42,7 @@ def read_int(path):
 
 
 class Rapl:
-    """Средняя мощность процессора между двумя вызовами sample()."""
+    """Average processor power between two sample() calls."""
 
     def __init__(self, root=''):
         self.zones = []
@@ -79,7 +79,7 @@ class Rapl:
 
 
 def read_supplies(root=''):
-    """Сумма по всем батареям ноутбука и признак питания от сети."""
+    """Totals for all laptop batteries, and whether mains power is connected."""
     on_ac = False
     bats = []
     for d in sorted(glob.glob(f'{root}/sys/class/power_supply/*')):
@@ -144,7 +144,7 @@ def read_brightness(root=''):
 
 
 class Calibration:
-    """Учится на батарее: всё потребление минус процессор = экран и остальное."""
+    """Learns on battery: total draw minus processor = screen and the rest."""
 
     def __init__(self, data=None):
         self.buckets = {}
@@ -217,7 +217,7 @@ class Monitor:
         charge = 0.0
 
         if on_battery:
-            # Сразу после отключения сети контроллер ещё секунду-другую даёт ноль.
+            # Right after unplugging, the controller reports zero for a second or two.
             if bat['power_w'] > 0.5:
                 system, source = bat['power_w'], 'battery'
                 if package is not None:
@@ -305,7 +305,7 @@ def main():
         signal.signal(sig, lambda *_: stop.set())
     mon = Monitor(os.environ.get('BATTERY_WATCH_ROOT', ''), f'{state_dir}/state.json')
     last_save = time.monotonic()
-    delay = 1.0     # первый результат нужен быстро
+    delay = 1.0     # the first result should arrive quickly
     while True:
         now = time.monotonic()
         write_json(f'{run_dir}/status.json', mon.tick(now, time.time()))

@@ -37,7 +37,7 @@ function verticalBox(params) {
     return box;
 }
 
-// reactive: false сделал бы текст бледным, поэтому отключаем только нажатие.
+// reactive: false would dim the text, so only activation is turned off.
 const STATIC = {activate: false, hover: false, can_focus: false};
 
 function staticItem() {
@@ -166,7 +166,7 @@ class BatteryWatchIndicator extends PanelMenu.Button {
             if (this._profiles)
                 this._profiles.ActiveProfile = on ? 'power-saver' : 'balanced';
         });
-        // Меню не должно закрываться от переключателя.
+        // The menu stays open when the switch is toggled.
         this._saver.activate = () => this._saver.toggle();
         this.menu.addMenuItem(this._saver);
 
@@ -289,7 +289,7 @@ class BatteryWatchIndicator extends PanelMenu.Button {
         }
     }
 
-    // Список программ считает отдельный процесс, и только при открытом меню.
+    // A separate process builds the app list, and only while the menu is open.
     _startScan() {
         this._stopScan();
         this._update();
@@ -341,7 +341,7 @@ class BatteryWatchIndicator extends PanelMenu.Button {
 
     _setGroups(groups) {
         const top = groups.slice(0, MAX_ROWS);
-        // Пока курсор над списком, строки не меняются местами, чтобы не промахнуться.
+        // Rows keep their order while the pointer is over the list, to prevent misclicks.
         if (this._list.actor.get_children().some(c => c.visible && this._isUnderPointer(c))) {
             const fresh = new Map(groups.map(g => [g.key, g]));
             const kept = this._groups.map(g => fresh.get(g.key)).filter(g => g);
@@ -394,7 +394,7 @@ class BatteryWatchIndicator extends PanelMenu.Button {
         return this._stoppableUnits(group).length > 0 ? _('Quit') : null;
     }
 
-    // Терминал без окон не завершаем: в нём могут идти чужие задачи.
+    // A terminal without windows is left running: it may host other tasks.
     _stoppableUnits(group) {
         return group.units.filter(u => /^(app-|snap\.).*\.scope$/.test(u));
     }
@@ -426,7 +426,7 @@ class BatteryWatchIndicator extends PanelMenu.Button {
         }
         const apps = this._windowedApps(group);
         if (apps.length > 0) {
-            // Обычное закрытие окон: программа сама спросит о несохранённом.
+            // Windows close the normal way, so the app can ask about unsaved work.
             apps.forEach(app => app.request_quit());
             return;
         }

@@ -26,7 +26,7 @@ NOON = time.mktime((2026, 12, 2, 12, 0, 0, 0, 0, -1))
 
 
 class FakeSys:
-    """Ноутбук: батарея 67 Вт·ч, RAPL, яркость 50%."""
+    """A laptop with a 67 Wh battery, RAPL and 50% brightness."""
 
     def __init__(self, rapl=True):
         self.root = tempfile.mkdtemp(prefix='battery-watch-test-')
@@ -81,7 +81,7 @@ class PowerdTest(unittest.TestCase):
         st = self.run_ticks(powerd.Monitor(fs.root), fs, 3, package=6, core=3, gpu=1)
         self.assertEqual((st['system_w'], st['source'], st['on_battery']), (16, 'battery', True))
         self.assertEqual((st['package_w'], st['core_w'], st['gpu_w']), (6, 3, 1))
-        self.assertEqual(st['hours_left'], 2)       # 32 Вт·ч / 16 Вт
+        self.assertEqual(st['hours_left'], 2)       # 32 Wh / 16 W
         self.assertEqual((st['percent'], st['health'], st['charge_limit']), (50, 80, 80))
         self.assertIsNone(st['wall_w'])
 
@@ -99,7 +99,7 @@ class PowerdTest(unittest.TestCase):
         st = self.run_ticks(mon, fs, 2, package=5)
         self.assertEqual((st['source'], st['system_w']), ('rough', 11))  # 5 + 4.5 + 1.5
         fs.battery('Discharging', 14, 0)
-        self.run_ticks(mon, fs, 70, package=6)      # остальное = 8 Вт
+        self.run_ticks(mon, fs, 70, package=6)      # the rest = 8 W
         fs.battery('Charging', 30, 1)
         st = self.run_ticks(mon, fs, 2, package=10)
         self.assertEqual((st['source'], st['system_w'], st['charge_w']), ('estimate', 18, 30))

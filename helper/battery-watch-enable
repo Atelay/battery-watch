@@ -1,6 +1,6 @@
 #!/bin/sh
-# Один раз на пользователя включает расширение. Если его потом выключат
-# вручную, повторно оно само не включится.
+# Enables the extension once per user. If the user turns it off later,
+# it stays off.
 mark="${XDG_CONFIG_HOME:-$HOME/.config}/battery-watch/enabled-once"
 [ -e "$mark" ] && exit 0
 gnome-extensions enable battery-watch@battery-watch || exit 0

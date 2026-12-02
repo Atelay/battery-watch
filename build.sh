@@ -1,5 +1,5 @@
 #!/bin/sh
-# Проверяет код и собирает dist/battery-watch_<версия>_all.deb
+# Runs the tests and builds dist/battery-watch_<version>_all.deb
 set -eu
 cd "$(dirname "$0")"
 version=$(python3 -c 'import json; print(json.load(open("extension/metadata.json"))["version-name"])')
