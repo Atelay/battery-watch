@@ -1,16 +1,11 @@
 // Texts and numbers. Free of GNOME Shell imports, so Node.js can test it.
 
-import {_, fill, locale, ngettext} from './i18n.js';
-
-function number(value, digits) {
-    return value.toLocaleString(locale(),
-        {minimumFractionDigits: digits, maximumFractionDigits: digits});
-}
+import {_, fill, formatDate, formatNumber, ngettext} from './i18n.js';
 
 export function watts(value) {
     if (value === null || value === undefined)
         return '—';
-    return fill(_('{n} W'), {n: number(value, value < 9.95 ? 1 : 0)});
+    return fill(_('{n} W'), {n: formatNumber(value, value < 9.95 ? 1 : 0)});
 }
 
 export function duration(hours) {
@@ -23,7 +18,7 @@ export function duration(hours) {
 }
 
 export function kwh(value) {
-    return fill(_('{n} kWh'), {n: number(value, 2)});
+    return fill(_('{n} kWh'), {n: formatNumber(value, 2)});
 }
 
 // Text on the top panel.
@@ -147,8 +142,7 @@ export function usualWatts(st) {
 
 export function dayLine(day) {
     const [year, month, date] = day.date.split('-').map(Number);
-    const when = new Date(year, month - 1, date)
-        .toLocaleDateString(locale(), {day: 'numeric', month: 'short'});
+    const when = formatDate(new Date(year, month - 1, date), {day: 'numeric', month: 'short'});
     const parts = [];
     if (day.battery_avg_w !== null) {
         parts.push(fill(_('on battery {power}, {time}'),
