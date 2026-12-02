@@ -1,0 +1,7 @@
+#!/bin/sh
+# Один раз на пользователя включает расширение. Если его потом выключат
+# вручную, повторно оно само не включится.
+mark="${XDG_CONFIG_HOME:-$HOME/.config}/battery-watch/enabled-once"
+[ -e "$mark" ] && exit 0
+gnome-extensions enable battery-watch@battery-watch || exit 0
+mkdir -p "$(dirname "$mark")" && : > "$mark"

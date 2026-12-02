@@ -1,0 +1,12 @@
+.bw-panel-label { padding-left: 4px; }
+.bw-menu { min-width: 400px; }
+.bw-title { font-size: 1.3em; font-weight: bold; }
+.bw-line { font-size: 0.95em; }
+.bw-heading { font-weight: bold; }
+.bw-name { font-weight: bold; }
+.bw-details { font-size: 0.9em; }
+.bw-high { color: #e5603a; }
+.bw-medium { color: #c88a00; }
+.bw-low { color: inherit; }
+.bw-button { padding: 3px 12px; border-radius: 12px; }
+.bw-confirm { background-color: #c01c28; color: #ffffff; }

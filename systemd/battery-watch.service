@@ -1,0 +1,32 @@
+[Unit]
+Description=Battery Watch: измерение потребления ноутбука
+ConditionVirtualization=no
+
+[Service]
+ExecStart=/usr/lib/battery-watch/battery-watch-powerd
+Restart=on-failure
+RestartSec=10
+RuntimeDirectory=battery-watch
+RuntimeDirectoryMode=0755
+StateDirectory=battery-watch
+Nice=10
+# Службе нужно только читать /sys и писать в две свои папки.
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+MemoryMax=64M
+
+[Install]
+WantedBy=multi-user.target

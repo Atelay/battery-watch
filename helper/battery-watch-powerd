@@ -1,0 +1,323 @@
+#!/usr/bin/python3 -I
+"""Battery Watch: системная служба измерения мощности.
+
+Раз в 5 секунд читает батарею и счётчики энергии процессора (RAPL) и пишет
+усреднённый результат в /run/battery-watch/status.json.
+
+Счётчики RAPL доступны только root, потому что быстрые точные замеры можно
+использовать для атак по энергопотреблению (PLATYPUS). Поэтому наружу выходит
+только среднее за ~5 секунд, округлённое до 0,1 Вт.
+"""
+import glob
+import json
+import os
+import signal
+import sys
+import threading
+import time
+
+INTERVAL = 5.0
+SAVE_EVERY = 600.0
+KEEP_DAYS = 30
+ADAPTER_EFFICIENCY = 0.88   # доля энергии из розетки, которая доходит до ноутбука
+DEFAULT_REST_W = 4.5        # экран и остальное железо, пока нет калибровки
+BRIGHTNESS_SPAN_W = 3.0     # разница между минимальной и полной яркостью
+CALIBRATED_SAMPLES = 60     # 60 замеров по 5 секунд = 5 минут от батареи
+BUCKETS = 5
+
+
+def read(path):
+    try:
+        with open(path) as f:
+            return f.read().strip()
+    except OSError:
+        return None
+
+
+def read_int(path):
+    try:
+        return int(read(path))
+    except (TypeError, ValueError):
+        return None
+
+
+class Rapl:
+    """Средняя мощность процессора между двумя вызовами sample()."""
+
+    def __init__(self, root=''):
+        self.zones = []
+        self.last = None
+        for top in sorted(glob.glob(f'{root}/sys/class/powercap/intel-rapl:*')):
+            name = read(f'{top}/name') or ''
+            if name.startswith('package'):
+                key = 'package'
+            elif name == 'core':
+                key = 'core'
+            elif name == 'uncore':
+                key = 'gpu'
+            else:
+                continue
+            self.zones.append((key, f'{top}/energy_uj',
+                               read_int(f'{top}/max_energy_range_uj') or 0))
+
+    def sample(self, now):
+        values = [read_int(path) for _, path, _ in self.zones]
+        last, self.last = self.last, (now, values)
+        if last is None or now - last[0] < 0.5:
+            return {}
+        out = {}
+        for (key, _, wrap), old, new in zip(self.zones, last[1], values):
+            if old is None or new is None:
+                continue
+            delta = new - old
+            if delta < 0:
+                delta += wrap
+            watts = delta / 1e6 / (now - last[0])
+            if 0 <= watts < 500:
+                out[key] = out.get(key, 0) + watts
+        return out
+
+
+def read_supplies(root=''):
+    """Сумма по всем батареям ноутбука и признак питания от сети."""
+    on_ac = False
+    bats = []
+    for d in sorted(glob.glob(f'{root}/sys/class/power_supply/*')):
+        kind = read(f'{d}/type')
+        if kind in ('Mains', 'USB'):
+            on_ac = on_ac or read(f'{d}/online') not in (None, '0')
+        elif kind == 'Battery' and read(f'{d}/scope') != 'Device':
+            bat = read_battery(d)
+            if bat:
+                bats.append(bat)
+    if not bats:
+        return {'on_ac': on_ac, 'battery': None}
+    full = sum(b['full_wh'] for b in bats)
+    design = sum(b['design_wh'] for b in bats)
+    energy = sum(b['energy_wh'] for b in bats)
+    states = [b['status'] for b in bats]
+    status = next((s for s in ('Discharging', 'Charging') if s in states), states[0])
+    return {'on_ac': on_ac, 'battery': {
+        'status': status,
+        'power_w': sum(b['power_w'] for b in bats if b['status'] == status),
+        'energy_wh': energy,
+        'full_wh': full,
+        'percent': 100 * energy / full if full else None,
+        'health': 100 * full / design if design else None,
+        'limit': bats[0]['limit'],
+    }}
+
+
+def read_battery(d):
+    volt = (read_int(f'{d}/voltage_now') or 0) / 1e6
+    nominal = (read_int(f'{d}/voltage_min_design') or 0) / 1e6 or volt
+
+    def energy(name):
+        wh = read_int(f'{d}/energy_{name}')
+        if wh is not None:
+            return wh / 1e6
+        return (read_int(f'{d}/charge_{name}') or 0) / 1e6 * nominal
+
+    power = read_int(f'{d}/power_now')
+    if power is not None:
+        power = abs(power) / 1e6
+    else:
+        power = abs(read_int(f'{d}/current_now') or 0) / 1e6 * volt
+    full = energy('full')
+    if not full:
+        return None
+    return {'status': read(f'{d}/status') or 'Unknown', 'power_w': power,
+            'energy_wh': energy('now'), 'full_wh': full,
+            'design_wh': energy('full_design'),
+            'limit': read_int(f'{d}/charge_control_end_threshold')}
+
+
+def read_brightness(root=''):
+    for d in sorted(glob.glob(f'{root}/sys/class/backlight/*')):
+        top = read_int(f'{d}/max_brightness')
+        now = read_int(f'{d}/actual_brightness')
+        if now is None:
+            now = read_int(f'{d}/brightness')
+        if top and now is not None:
+            return max(0.0, min(1.0, now / top))
+    return None
+
+
+class Calibration:
+    """Учится на батарее: всё потребление минус процессор = экран и остальное."""
+
+    def __init__(self, data=None):
+        self.buckets = {}
+        for key, val in (data or {}).items():
+            self.buckets[int(key)] = [float(val[0]), int(val[1])]
+
+    @staticmethod
+    def bucket(brightness):
+        return min(BUCKETS - 1, int((brightness or 0) * BUCKETS))
+
+    def learn(self, rest_w, brightness):
+        if not 0.5 <= rest_w <= 60:
+            return
+        b = self.buckets.setdefault(self.bucket(brightness), [0.0, 0])
+        b[1] = min(b[1] + 1, 360)
+        b[0] += (rest_w - b[0]) / b[1]
+
+    @property
+    def ready(self):
+        return sum(n for _, n in self.buckets.values()) >= CALIBRATED_SAMPLES
+
+    def rest(self, brightness):
+        bright = brightness or 0
+        if not self.ready:
+            return DEFAULT_REST_W + BRIGHTNESS_SPAN_W * bright
+        want = self.bucket(bright)
+        good = {k: v for k, v in self.buckets.items() if v[1] >= 12} or self.buckets
+        near = min(good, key=lambda k: (abs(k - want), k))
+        shift = (want - near) / BUCKETS * BRIGHTNESS_SPAN_W
+        return max(0.5, good[near][0] + shift)
+
+    def dump(self):
+        return {str(k): [round(v[0], 3), v[1]] for k, v in self.buckets.items()}
+
+
+class Monitor:
+    def __init__(self, root='', state_path=None):
+        self.root = root
+        self.state_path = state_path
+        self.rapl = Rapl(root)
+        self.last_time = None
+        self.avg_w = None
+        state = {}
+        if state_path:
+            try:
+                with open(state_path) as f:
+                    state = json.load(f)
+            except (OSError, ValueError):
+                pass
+        try:
+            self.cal = Calibration(state.get('calibration'))
+            self.days = dict(state.get('days') or {})
+        except (TypeError, ValueError, AttributeError, IndexError):
+            self.cal, self.days = Calibration(), {}
+
+    def tick(self, now, wall_clock):
+        cpu = self.rapl.sample(now)
+        sup = read_supplies(self.root)
+        bat = sup['battery']
+        bright = read_brightness(self.root)
+        dt = now - self.last_time if self.last_time is not None else 0
+        self.last_time = now
+        if dt > INTERVAL * 4:
+            dt = 0
+
+        discharging = bool(bat and bat['status'] == 'Discharging')
+        on_battery = discharging and not sup['on_ac']
+        package = cpu.get('package')
+        system = source = wall = None
+        charge = 0.0
+
+        if on_battery:
+            # Сразу после отключения сети контроллер ещё секунду-другую даёт ноль.
+            if bat['power_w'] > 0.5:
+                system, source = bat['power_w'], 'battery'
+                if package is not None:
+                    self.cal.learn(system - package, bright)
+        elif package is not None:
+            system = package + self.cal.rest(bright)
+            source = 'estimate' if self.cal.ready else 'rough'
+            if bat and bat['status'] == 'Charging':
+                charge = bat['power_w']
+            helped = bat['power_w'] if discharging else 0
+            wall = max(0.0, system + charge - helped) / ADAPTER_EFFICIENCY
+
+        day = self.account(wall_clock, dt, system if on_battery else None, wall)
+
+        time_left = None
+        if on_battery and system:
+            alpha = min(1.0, max(dt, 0.1) / 60)
+            self.avg_w = system if self.avg_w is None else \
+                self.avg_w + (system - self.avg_w) * alpha
+            time_left = bat['energy_wh'] / self.avg_w
+        elif not on_battery:
+            self.avg_w = None
+
+        def r(x, n=1):
+            return None if x is None else round(x, n)
+
+        return {
+            'version': 1, 'time': int(wall_clock),
+            'on_battery': on_battery,
+            'battery_status': bat['status'] if bat else None,
+            'percent': r(bat['percent'], 0) if bat else None,
+            'energy_wh': r(bat['energy_wh']) if bat else None,
+            'health': r(bat['health'], 0) if bat else None,
+            'charge_limit': bat['limit'] if bat else None,
+            'system_w': r(system), 'source': source,
+            'average_w': r(self.avg_w),
+            'charge_w': r(charge), 'wall_w': r(wall),
+            'hours_left': r(time_left, 2),
+            'package_w': r(package), 'core_w': r(cpu.get('core')),
+            'gpu_w': r(cpu.get('gpu')),
+            'brightness': r(bright, 2),
+            'today': day,
+            'days': [self.summary(d) for d in sorted(self.days)[-7:]],
+        }
+
+    def account(self, wall_clock, dt, battery_w, wall_w):
+        date = time.strftime('%Y-%m-%d', time.localtime(wall_clock))
+        day = self.days.setdefault(date, {})
+        if battery_w is not None:
+            day['bat_s'] = day.get('bat_s', 0) + dt
+            day['bat_wh'] = day.get('bat_wh', 0) + battery_w * dt / 3600
+        if wall_w is not None:
+            day['wall_s'] = day.get('wall_s', 0) + dt
+            day['wall_wh'] = day.get('wall_wh', 0) + wall_w * dt / 3600
+        for old in sorted(self.days)[:-KEEP_DAYS]:
+            del self.days[old]
+        return self.summary(date)
+
+    def summary(self, date):
+        d = self.days[date]
+        hours = d.get('bat_s', 0) / 3600
+        return {'date': date, 'battery_hours': round(hours, 2),
+                'battery_avg_w': round(d['bat_wh'] / hours, 1) if hours > 0.05 else None,
+                'wall_kwh': round(d.get('wall_wh', 0) / 1000, 3)}
+
+    def save(self):
+        if self.state_path:
+            write_json(self.state_path,
+                       {'calibration': self.cal.dump(), 'days': self.days})
+
+
+def write_json(path, data):
+    tmp = f'{path}.tmp'
+    with open(tmp, 'w') as f:
+        json.dump(data, f, ensure_ascii=False)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, path)
+
+
+def main():
+    run_dir = os.environ.get('RUNTIME_DIRECTORY', '/run/battery-watch')
+    state_dir = os.environ.get('STATE_DIRECTORY', '/var/lib/battery-watch')
+    stop = threading.Event()
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(sig, lambda *_: stop.set())
+    mon = Monitor(os.environ.get('BATTERY_WATCH_ROOT', ''), f'{state_dir}/state.json')
+    last_save = time.monotonic()
+    delay = 1.0     # первый результат нужен быстро
+    while True:
+        now = time.monotonic()
+        write_json(f'{run_dir}/status.json', mon.tick(now, time.time()))
+        if now - last_save > SAVE_EVERY:
+            mon.save()
+            last_save = now
+        if stop.wait(delay):
+            break
+        delay = INTERVAL
+    mon.save()
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

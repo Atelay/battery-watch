@@ -1,0 +1,374 @@
+#!/usr/bin/python3 -I
+"""Battery Watch: кто сейчас расходует энергию.
+
+Печатает по одной строке JSON на замер. Работает от обычного пользователя и
+только пока открыто меню расширения. С ключом --text печатает таблицу.
+"""
+import configparser
+import glob
+import http.client
+import json
+import os
+import re
+import socket
+import sys
+import time
+
+CGROUP = '/sys/fs/cgroup'
+STATUS = '/run/battery-watch/status.json'
+DOCKER_SOCKET = '/var/run/docker.sock'
+INTERVAL = 3.0
+SMOOTH = 0.5
+# Сколько энергии занимает блок видеокарты относительно 3D-блока.
+ENGINE_WEIGHT = {'render': 1.0, 'gfx': 1.0, 'rcs': 1.0, 'compute': 1.0, 'ccs': 1.0,
+                 'copy': 0.4, 'bcs': 0.4, 'dma': 0.4}
+VIDEO_WEIGHT = 0.4
+
+UUID_RE = r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
+
+
+def desktop_dirs():
+    home = os.path.expanduser('~')
+    return [f'{home}/.local/share/applications',
+            f'{home}/.local/share/flatpak/exports/share/applications',
+            '/usr/local/share/applications', '/usr/share/applications',
+            '/var/lib/flatpak/exports/share/applications',
+            '/var/lib/snapd/desktop/applications']
+
+
+def find_desktop(app_id, dirs=None):
+    """(имя, иконка, показывать ли в меню) из файла .desktop или None."""
+    for d in dirs or desktop_dirs():
+        path = f'{d}/{app_id}.desktop'
+        if not os.path.isfile(path):
+            continue
+        cp = configparser.RawConfigParser(strict=False, interpolation=None)
+        cp.optionxform = str
+        try:
+            cp.read(path, encoding='utf-8')
+            entry = cp['Desktop Entry']
+        except (configparser.Error, KeyError, UnicodeError, OSError):
+            continue
+        lang = (os.environ.get('LANG') or '').split('_')[0]
+        name = entry.get(f'Name[{lang}]') or entry.get('Name') or app_id
+        return name, entry.get('Icon'), entry.get('NoDisplay', '').lower() != 'true'
+    return None
+
+
+def unescape(unit):
+    return re.sub(r'\\x([0-9a-f]{2})', lambda m: chr(int(m[1], 16)), unit)
+
+
+def classify(path, uid):
+    """Путь cgroup -> (вид, id приложения). Виды: app, desktop, docker, session, system."""
+    leaf = unescape(os.path.basename(path))
+    m = re.fullmatch(r'(?:docker-)?([0-9a-f]{64})(?:\.scope)?', leaf)
+    if m:
+        return 'docker', m[1]
+    mine = f'/user.slice/user-{uid}.slice/'
+    if not path.startswith(mine):
+        return 'system', None
+    if '/user@' not in path:
+        return 'desktop', None      # session-N.scope: Xorg и запуск сеанса
+    if leaf.startswith('org.gnome.Shell@') or leaf.startswith('gnome-shell'):
+        return 'desktop', None
+    if leaf.startswith(('vte-spawn-', 'gnome-terminal-server')):
+        return 'app', 'org.gnome.Terminal'
+    m = re.fullmatch(rf'snap\.([^.]+)\.(.+?)-{UUID_RE}\.scope', leaf)
+    if m:
+        return 'app', f'{m[1]}_{m[2]}'
+    for pattern in (r'app-flatpak-(.+)-\d+\.scope', r'app-gnome-(.+)-\d+\.scope',
+                    r'app-(.+)-\d+\.scope', r'app-(?:gnome-)?(.+)@[^@]*\.service'):
+        m = re.fullmatch(pattern, leaf)
+        if m:
+            return 'app', m[1]
+    return 'session', None
+
+
+def unit_groups(root=CGROUP):
+    """Все конечные службы и группы приложений."""
+    stack, out = [''], []
+    while stack:
+        rel = stack.pop()
+        try:
+            entries = [e for e in os.scandir(root + rel) if e.is_dir(follow_symlinks=False)]
+        except OSError:
+            continue
+        for e in entries:
+            path = f'{rel}/{e.name}'
+            unit = e.name.endswith(('.scope', '.service')) and not e.name.startswith('user@')
+            if unit or re.fullmatch(r'[0-9a-f]{64}', e.name):
+                out.append(path)
+            else:
+                stack.append(path)
+    return out
+
+
+def cpu_usec(path, root=CGROUP):
+    try:
+        with open(f'{root}{path}/cpu.stat') as f:
+            for line in f:
+                if line.startswith('usage_usec'):
+                    return int(line.split()[1])
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def group_pids(path, root=CGROUP):
+    pids = []
+    for d, _, _ in os.walk(root + path):
+        try:
+            with open(f'{d}/cgroup.procs') as f:
+                pids += [int(x) for x in f.read().split()]
+        except (OSError, ValueError):
+            pass
+    return pids
+
+
+def parse_fdinfo(text):
+    """(id клиента, {блок: наносекунды}, {блок: (такты, всего тактов)}) или None."""
+    client, ns, cycles, total = None, {}, {}, {}
+    for line in text.splitlines():
+        if not line.startswith('drm-'):
+            continue
+        key, _, val = line.partition(':')
+        val = val.split()
+        if not val:
+            continue
+        if key == 'drm-client-id':
+            client = val[0]
+        elif key.startswith('drm-engine-capacity-'):
+            continue
+        elif key.startswith('drm-engine-'):
+            ns[key[11:]] = int(val[0])
+        elif key.startswith('drm-total-cycles-'):
+            total[key[17:]] = int(val[0])
+        elif key.startswith('drm-cycles-'):
+            cycles[key[11:]] = int(val[0])
+    if client is None:
+        return None
+    return client, ns, {k: (v, total[k]) for k, v in cycles.items() if k in total}
+
+
+def gpu_clients(pids):
+    """Клиенты видеокарты среди процессов, которые мы вправе читать."""
+    out = {}
+    for pid in pids:
+        try:
+            fds = os.listdir(f'/proc/{pid}/fd')
+        except OSError:
+            continue
+        for fd in fds:
+            try:
+                if not os.readlink(f'/proc/{pid}/fd/{fd}').startswith('/dev/dri/'):
+                    continue
+                with open(f'/proc/{pid}/fdinfo/{fd}') as f:
+                    info = parse_fdinfo(f.read())
+            except (OSError, ValueError):
+                continue
+            if info:
+                out.setdefault(info[0], (pid, info[1], info[2]))
+    return out
+
+
+def gpu_load(old, new, dt):
+    """Взвешенная загрузка видеокарты одним клиентом, доля от 0 до 1."""
+    load = 0.0
+    for eng, val in new[1].items():
+        delta = max(0, val - old[1].get(eng, val)) / 1e9 / dt
+        load += delta * ENGINE_WEIGHT.get(eng, VIDEO_WEIGHT)
+    for eng, (cyc, total) in new[2].items():
+        c0, t0 = old[2].get(eng, (cyc, total))
+        if total > t0:
+            load += max(0, cyc - c0) / (total - t0) * ENGINE_WEIGHT.get(eng, VIDEO_WEIGHT)
+    return load
+
+
+class UnixHTTP(http.client.HTTPConnection):
+    def connect(self):
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.settimeout(1.0)
+        self.sock.connect(DOCKER_SOCKET)
+
+
+def docker_names():
+    """{id: имя} запущенных контейнеров; пусто, если нет доступа к Docker."""
+    try:
+        conn = UnixHTTP('localhost')
+        conn.request('GET', '/containers/json')
+        data = json.loads(conn.getresponse().read())
+        conn.close()
+        return {c['Id']: c['Names'][0].lstrip('/') for c in data if c.get('Names')}
+    except (OSError, ValueError, KeyError, TypeError, http.client.HTTPException):
+        return {}
+
+
+def plural(n, one, few, many):
+    if n % 10 == 1 and n % 100 != 11:
+        return one
+    if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+        return few
+    return many
+
+
+def read_status():
+    try:
+        with open(STATUS) as f:
+            st = json.load(f)
+        return st if time.time() - st['time'] < 30 else {}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+
+
+def component_watts(status, gpu_total):
+    """Сколько ватт делить между программами: (процессор, видеокарта)."""
+    package, core, gpu = (status.get(k) for k in ('package_w', 'core_w', 'gpu_w'))
+    if package is None:
+        return None, None
+    if not core:
+        core = max(0.0, package - 2.0) * (0.6 if gpu_total > 0.02 else 1.0)
+    if not gpu:
+        gpu = max(0.0, package - core - 1.5) * 0.6 if gpu_total > 0.02 else 0.0
+    return core, gpu
+
+
+class Scanner:
+    def __init__(self):
+        self.uid = os.getuid()
+        self.prev = None
+        self.ema = {}
+        self.desktop = {}
+        self.docker = {}
+
+    def snapshot(self):
+        groups = {}
+        for path in unit_groups():
+            usec = cpu_usec(path)
+            if usec is not None:
+                groups[path] = usec
+        pid_group = {}
+        for path in groups:
+            for pid in group_pids(path):
+                pid_group[pid] = path
+        return {'time': time.monotonic(), 'cpu': groups, 'root': cpu_usec(''),
+                'pids': pid_group, 'gpu': gpu_clients(pid_group)}
+
+    def describe(self, path):
+        """(ключ, вид, имя, иконка) для строки в списке."""
+        kind, app = classify(path, self.uid)
+        if kind == 'app':
+            if app not in self.desktop:
+                self.desktop[app] = find_desktop(app)
+            info = self.desktop[app]
+            if info and info[2]:
+                return f'app:{app}', 'app', info[0], info[1]
+            if info is None and not app.startswith('org.gnome.') and \
+                    not glob.glob(f'/etc/xdg/autostart/{glob.escape(app)}.desktop'):
+                return f'app:{app}', 'app', app[:1].upper() + app[1:], app
+            kind = 'session'
+        return {
+            'docker': ('docker', 'docker', 'Docker', None),
+            'desktop': ('desktop', 'desktop', 'Рабочий стол и вывод на экран', None),
+            'session': ('session', 'session', 'Фоновые службы рабочего стола', None),
+            'system': ('system', 'system', 'Система Ubuntu', None),
+        }[kind]
+
+    def sample(self):
+        """Список групп с прошлого вызова или None при первом вызове."""
+        cur, prev = self.snapshot(), self.prev
+        self.prev = cur
+        if prev is None:
+            return None
+        dt = max(0.1, cur['time'] - prev['time'])
+        rows = {}
+
+        def row(key, kind, name, icon):
+            return rows.setdefault(key, {
+                'key': key, 'kind': kind, 'name': name, 'icon': icon,
+                'cpu': 0.0, 'gpu': 0.0, 'units': [], 'pids': [], 'containers': []})
+
+        seen = 0
+        by_path = {}
+        for path, usec in cur['cpu'].items():
+            used = max(0, usec - prev['cpu'].get(path, usec))
+            seen += used
+            r = by_path[path] = row(*self.describe(path))
+            r['cpu'] += used / 1e6 / dt
+            if r['kind'] == 'app':
+                r['units'].append(os.path.basename(path))
+            elif r['kind'] == 'docker':
+                r['containers'].append(classify(path, self.uid)[1])
+        for pid, path in cur['pids'].items():
+            if by_path[path]['kind'] == 'app':
+                by_path[path]['pids'].append(pid)
+        if cur['root'] and prev['root']:
+            # Ядро и обработка прерываний не входят ни в одну службу.
+            rest = cur['root'] - prev['root'] - seen
+            row('system', 'system', 'Система Ubuntu', None)['cpu'] += max(0, rest) / 1e6 / dt
+        for cid, client in cur['gpu'].items():
+            if cid in prev['gpu']:
+                by_path[cur['pids'][client[0]]]['gpu'] += gpu_load(prev['gpu'][cid], client, dt)
+
+        for key, r in rows.items():
+            old = self.ema.get(key)
+            if old:
+                r['cpu'] = old[0] + (r['cpu'] - old[0]) * SMOOTH
+                r['gpu'] = old[1] + (r['gpu'] - old[1]) * SMOOTH
+        self.ema = {k: (r['cpu'], r['gpu']) for k, r in rows.items()}
+        self.finish_docker(rows.get('docker'))
+        return self.add_watts(list(rows.values()))
+
+    def finish_docker(self, r):
+        if not r:
+            return
+        ids = r['containers']
+        if set(ids) - set(self.docker):
+            self.docker = {i: None for i in ids} | docker_names()
+        r['containers'] = sorted(self.docker[i] for i in ids if self.docker.get(i))
+        n = len(ids)
+        r['name'] = f'Docker: {n} {plural(n, "контейнер", "контейнера", "контейнеров")}'
+
+    @staticmethod
+    def add_watts(rows):
+        cpu_total = sum(r['cpu'] for r in rows) or 1
+        gpu_total = sum(r['gpu'] for r in rows)
+        core_w, gpu_w = component_watts(read_status(), gpu_total)
+        for r in rows:
+            r['watts'] = None
+            if core_w is not None:
+                w = core_w * r['cpu'] / cpu_total
+                if gpu_total > 0:
+                    w += gpu_w * r['gpu'] / gpu_total
+                r['watts'] = round(w, 2)
+            r['cpu'] = round(r['cpu'] * 100, 1)
+            r['gpu'] = round(r['gpu'] * 100, 1)
+        # Без датчика сортируем по загрузке: 1% видеокарты тяжелее 1% ядра.
+        rows.sort(key=lambda r: (r['watts'] or 0, r['cpu'] + 2 * r['gpu']), reverse=True)
+        return rows
+
+
+def main():
+    text = '--text' in sys.argv
+    scanner = Scanner()
+    scanner.sample()
+    delay = INTERVAL if text else 1.0
+    while True:
+        time.sleep(delay)
+        delay = INTERVAL
+        rows = scanner.sample()
+        if text:
+            print(f'{"Программа":<34}{"Вт":>6}{"Проц. %":>9}{"Видео %":>9}')
+            for r in rows[:12]:
+                w = '—' if r['watts'] is None else f'{r["watts"]:.1f}'
+                print(f'{r["name"][:33]:<34}{w:>6}{r["cpu"]:>9}{r["gpu"]:>9}')
+            return 0
+        print(json.dumps({'groups': rows}, ensure_ascii=False), flush=True)
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except (BrokenPipeError, KeyboardInterrupt):
+        os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
+        sys.exit(0)

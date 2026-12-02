@@ -1,0 +1,13 @@
+Package: battery-watch
+Version: @VERSION@
+Section: gnome
+Priority: optional
+Architecture: all
+Depends: python3 (>= 3.10), gnome-shell (>= 45), gnome-shell (<< 50~), systemd
+Recommends: power-profiles-daemon
+Installed-Size: @SIZE@
+Maintainer: Battery Watch <battery-watch@localhost>
+Description: Расход энергии ноутбука на панели GNOME
+ Показывает, сколько ватт потребляет ноутбук от батареи и от сети,
+ на сколько хватит заряда, какие программы расходуют больше всего
+ и что можно закрыть.
