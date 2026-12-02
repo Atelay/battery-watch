@@ -3,11 +3,18 @@ battery lasts and which apps use the most energy.
 
 ## Highlights
 
-- **One-command install and update** with `install.sh`.
-- **Ready at the next GNOME Shell start.** The installer turns the widget on
-  right away, so on X11 a quick restart of GNOME Shell (Alt+F2, `r`, Enter) is
-  enough and your apps stay open.
-- **English code comments** for contributors from any country.
+- **Energy history.** An interactive chart shows the power draw of every minute.
+  Find a spike, click it and see which apps are behind it.
+- **Light recording.** One reading a minute takes about 0.07% of one CPU core and
+  7 MB of memory on the test laptop.
+- **Your data, your rules.** Records stay on your computer and are deleted
+  automatically after 1 to 30 days. Recording can be turned off, and a button
+  opens the log folder.
+- **Smoother interface.** Number and date formatters are reused.
+
+![Energy history](https://raw.githubusercontent.com/Atelay/battery-watch/v1.3.0/docs/history.png)
+
+*The picture shows sample data.*
 
 ## Install or update
 
@@ -15,7 +22,7 @@ battery lasts and which apps use the most energy.
 
 Or download the `.deb` file below and run in the download folder:
 
-    sudo apt install ./battery-watch_1.2.0_all.deb
+    sudo apt install ./battery-watch_1.3.0_all.deb
 
 Log out and log in again, and the widget appears on the panel. Run on battery
 for 5 minutes to refine the mains power estimate.

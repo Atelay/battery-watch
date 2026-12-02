@@ -4,6 +4,6 @@
   "description": "Shows how much power your laptop uses on battery and on mains, which apps use the most energy and what you can close.",
   "url": "https://github.com/Atelay/battery-watch",
   "gettext-domain": "battery-watch",
-  "version-name": "1.2.0",
+  "version-name": "1.3.0",
   "shell-version": ["45", "46", "47", "48", "49"]
 }
