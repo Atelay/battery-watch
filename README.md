@@ -1,70 +1,108 @@
 # Battery Watch
 
-Виджет на панели GNOME для Ubuntu. Показывает, сколько энергии расходует
-ноутбук, на сколько хватит батареи и что можно закрыть.
+**English** · [Русский](README.ru.md)
 
-## Установить
+A GNOME Shell panel widget for Ubuntu laptops. It shows how much power your
+laptop draws, how long the battery lasts, and which apps use the most energy,
+in plain language.
 
-Нужна Ubuntu 23.10 или новее с GNOME 45–49. Проверено на Ubuntu 24.04 (GNOME 46).
+![Battery Watch menu](docs/screenshot.png)
 
-    sudo apt install ./battery-watch_1.0.0_all.deb
+## Features
 
-Потом выйдите из сеанса и войдите снова. Виджет появится на панели сам.
-Если не появился:
+- **Live power draw on the panel**, on battery and on mains power.
+- **Time left**, based on the average draw over the last minute.
+- **Top energy users.** Processes are grouped into apps, with an estimate in
+  watts and the extra battery time you get by closing each one.
+- **Action buttons.** *Close* closes windows the normal way, *Quit* ends an app
+  that runs without windows, *Stop* stops Docker containers. Each button asks
+  for a second click.
+- **Quick savings:** a Power Saver switch and a button that dims the screen.
+- **Daily history:** average draw on battery and kWh taken from the wall.
+- **Light on resources:** sensors are read every 5 seconds (about 0.05% of one
+  CPU core on the test laptop), and apps are scanned only while the menu is open.
+- **Private:** no data leaves your computer.
+
+The interface is in Russian.
+
+## Install
+
+You need Ubuntu 23.10 or newer with GNOME 45–49. Battery Watch is tested on
+Ubuntu 24.04 with GNOME 46.
+
+Build the package and install it:
+
+    git clone https://github.com/Atelay/battery-watch.git
+    cd battery-watch
+    ./build.sh
+    sudo apt install ./dist/battery-watch_*_all.deb
+
+Log out and log in again, and the widget appears on the panel. To turn it on by
+hand:
 
     gnome-extensions enable battery-watch@battery-watch
 
-## Удалить
+## Remove
 
     sudo apt purge battery-watch
 
-`purge` удаляет и накопленную статистику. Чтобы её оставить, используйте `remove`.
+`purge` also deletes the collected statistics. Use `remove` to keep them.
 
-## Что показывает
+## How accurate is it?
 
-- **От батареи:** `16 Вт · 3 ч 10 мин`. Это измерение самой батареи.
-- **От сети:** `≈ 17 Вт`. Это оценка, в меню есть ещё расход из розетки
-  и кВт·ч за сегодня.
-- **Список программ:** расход каждой оценивается по её доле нагрузки на
-  процессор и видеокарту.
-- **Кнопки:** «Закрыть» закрывает окна обычным образом, «Завершить» останавливает
-  программу без окон, «Остановить» останавливает контейнеры Docker.
-  Каждая кнопка просит второе нажатие.
-- **Расход по дням** за последнюю неделю.
-
-## Насколько точно от сети
-
-Датчика общего потребления от сети в большинстве ноутбуков нет. Поэтому:
-
-1. Процессор и встроенная видеокарта измеряются их счётчиками энергии.
-2. «Экран и остальное» виджет узнаёт, пока ноутбук работает от батареи.
-   **Достаточно 5 минут от батареи.** До этого оценка грубая, о чём есть пометка.
-3. Из розетки уходит больше: к расходу добавляется зарядка и потери в блоке
-   питания (принят КПД 88%).
-
-Внешний монитор со своим питанием и отдельная видеокарта NVIDIA/AMD в оценку от
-сети не входят. Точную цифру из розетки даст только ваттметр.
-
-## Как устроено
-
-| Часть | Что делает |
+| Value | Source |
 | --- | --- |
-| `battery-watch.service` | Раз в 5 секунд читает датчики. Работает от root, потому что счётчики процессора закрыты для обычных программ. Без доступа к сети. |
-| `battery-watch-scan` | Считает расход программ, только пока открыто меню. |
-| Расширение GNOME | Показывает результат. |
+| Draw on battery | Measured by the battery itself |
+| CPU and integrated GPU | Measured by the processor's energy counters (RAPL) |
+| Draw on mains power | Estimate: processor power plus the "screen and the rest" share learned on battery |
+| Power from the wall | Estimate: draw plus charging, assuming an 88% efficient adapter |
+| Power per app | Estimate: each app's share of CPU and GPU load |
 
-Данные никуда не отправляются. Список программ в терминале:
+**Run on battery for 5 minutes after installing.** That is how the widget
+learns the "screen and the rest" share of your laptop. Until then the mains
+estimate is marked as rough.
+
+Good to know:
+
+- External monitors with their own power supply and discrete GPUs are outside
+  the mains estimate. For exact wall power use a plug-in power meter.
+- A browser is one row, with all its tabs together.
+- Commands started from a terminal count towards that terminal.
+- On computers without energy counters, apps get a level (*high*, *moderate*,
+  *low*) instead of watts.
+
+## How it works
+
+| Part | Role |
+| --- | --- |
+| `battery-watch.service` | Reads the sensors every 5 seconds. It runs as root because the kernel reserves the processor's energy counters for root. It has no network access and publishes only rounded 5-second averages. |
+| `battery-watch-scan` | Estimates power per app while the menu is open. It runs as your user. |
+| GNOME Shell extension | Shows the result on the panel. |
+
+See the app list in a terminal:
 
     /usr/lib/battery-watch/battery-watch-scan --text
 
-Если виджет пишет «нет данных»: `systemctl status battery-watch`.
+If the widget has no data, check the service:
 
-## Собрать из исходников
+    systemctl status battery-watch
 
-    ./build.sh
+## Development
 
-Готовый пакет появится в `dist/`.
+`./build.sh` runs the tests and builds the package in `dist/`. It needs Python 3
+and `dpkg-deb`; Node.js is optional and runs the formatting tests.
 
-## Лицензия
+`tools/brightness-test.py` measures how many watts your screen takes at
+different brightness levels.
 
-MIT, текст в файле [LICENSE](LICENSE).
+Bug reports, test results from other laptops and pull requests are welcome.
+
+## About AI
+
+This project is written with the help of AI (Claude Code). The code is covered
+by automated tests and tried on one laptop, so feedback from other hardware is
+especially valuable.
+
+## License
+
+[MIT](LICENSE)
