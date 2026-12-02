@@ -16,6 +16,7 @@ install -D -m 755 -t "$root/usr/lib/battery-watch" helper/*
 install -D -m 644 -t "$root/usr/lib/systemd/system" systemd/battery-watch.service
 install -D -m 644 -t "$root/etc/xdg/autostart" autostart/battery-watch-enable.desktop
 install -D -m 644 README.md "$root/usr/share/doc/battery-watch/README.md"
+install -m 644 LICENSE "$root/usr/share/doc/battery-watch/copyright"
 size=$(du -sk "$root" | cut -f1)
 sed "s/@VERSION@/$version/; s/@SIZE@/$size/" debian/control > "$root/DEBIAN/control"
 install -m 644 debian/conffiles "$root/DEBIAN/"
