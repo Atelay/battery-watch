@@ -1,0 +1,156 @@
+#!/usr/bin/python3 -I
+"""Battery Watch: the energy history recorder.
+
+Once a minute adds one JSON line with the power draw and the apps behind it to
+~/.local/state/battery-watch/history. The kernel counts CPU and GPU time on its
+own, so one reading a minute covers the whole minute. Runs as a regular user.
+
+Records are kept in hourly files, and a file is deleted when its newest record
+is older than the number of days chosen in the history window.
+"""
+import importlib.machinery
+import importlib.util
+import json
+import os
+import re
+import sys
+import time
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+PERIOD = 60
+SHORTEST = 10           # a reading over fewer seconds is too noisy to keep
+CLOCK_JUMP = 5          # more than this between the two clocks means sleep
+MAX_APPS = 15
+DEFAULTS = {'record': True, 'keep_days': 1}
+MAX_DAYS = 30
+FILE_RE = re.compile(r'\d{4}-\d\d-\d\d_\d\d\.jsonl')
+
+
+def load_scan():
+    sys.dont_write_bytecode = True
+    loader = importlib.machinery.SourceFileLoader('battery_watch_scan',
+                                                  f'{HERE}/battery-watch-scan')
+    mod = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+    loader.exec_module(mod)
+    return mod
+
+
+def paths(env=os.environ):
+    home = os.path.expanduser('~')
+    state = env.get('XDG_STATE_HOME') or f'{home}/.local/state'
+    config = env.get('XDG_CONFIG_HOME') or f'{home}/.config'
+    return f'{state}/battery-watch/history', f'{config}/battery-watch/settings.json'
+
+
+def read_settings(path):
+    out = dict(DEFAULTS)
+    try:
+        with open(path) as f:
+            data = json.load(f)
+        out['record'] = data.get('record') is not False
+        out['keep_days'] = max(1, min(MAX_DAYS, int(data.get('keep_days', 1))))
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass
+    return out
+
+
+def history_files(folder):
+    try:
+        return sorted(f'{folder}/{n}' for n in os.listdir(folder) if FILE_RE.fullmatch(n))
+    except OSError:
+        return []
+
+
+def prune(folder, keep_days, now):
+    for path in history_files(folder):
+        try:
+            if os.stat(path).st_mtime < now - keep_days * 86400:
+                os.unlink(path)
+        except OSError as e:
+            print(f'cannot delete {path}: {e}', file=sys.stderr)
+
+
+def make_record(now, seconds, status, rows):
+    """One line of the history; watts are None on computers without sensors."""
+    minute = status.get('minute') or {}
+    watts = minute.get('system_w', status.get('system_w'))
+    apps = []
+    for r in rows:
+        if (r['watts'] or 0) < 0.05 and (r['watts'] is not None or r['cpu'] + 2 * r['gpu'] < 1):
+            continue
+        app = {'key': r['key'], 'name': r['name'], 'watts': r['watts'],
+               'cpu': r['cpu'], 'gpu': r['gpu']}
+        if 'count' in r:
+            app['count'] = r['count']
+        apps.append(app)
+    return {'t': int(now), 's': round(seconds), 'watts': watts,
+            'peak': minute.get('peak_w', watts), 'battery': status.get('on_battery'),
+            'percent': status.get('percent'), 'apps': apps[:MAX_APPS]}
+
+
+class Recorder:
+    def __init__(self, scanner, read_status, folder, settings_path):
+        self.scanner, self.read_status = scanner, read_status
+        self.folder, self.settings_path = folder, settings_path
+        self.settings = self.last = self.file = None
+
+    def step(self, wall, mono):
+        """Take one reading. Returns False when there is nothing left to do."""
+        settings = read_settings(self.settings_path)
+        file = time.strftime('%Y-%m-%d_%H.jsonl', time.localtime(wall))
+        if settings != self.settings or file != self.file:
+            prune(self.folder, settings['keep_days'], wall)
+        self.settings, self.file = settings, file
+        if not settings['record']:
+            self.last = None
+            return bool(history_files(self.folder))
+
+        status = self.read_status()
+        minute = status.get('minute') or {}
+        rows = self.scanner.sample({**status, **{k: v for k, v in minute.items() if v is not None}})
+        last, self.last = self.last, (wall, mono)
+        if last is None or rows is None:
+            return True
+        seconds = mono - last[1]
+        if seconds < SHORTEST or abs(wall - last[0] - seconds) > CLOCK_JUMP:
+            return True         # the computer was asleep or the clock was set
+        self.write(make_record(wall, seconds, status, rows))
+        return True
+
+    def write(self, record):
+        try:
+            os.makedirs(self.folder, mode=0o700, exist_ok=True)
+            with open(f'{self.folder}/{self.file}', 'a', encoding='utf-8') as f:
+                f.write(json.dumps(record, ensure_ascii=False, separators=(',', ':')) + '\n')
+        except OSError as e:
+            print(f'cannot write the history: {e}', file=sys.stderr)
+
+
+def code_stamp():
+    """Changes when the package is updated; None when it is removed."""
+    try:
+        return [os.stat(f'{HERE}/battery-watch-{n}').st_mtime_ns for n in ('record', 'scan')]
+    except OSError:
+        return None
+
+
+def main():
+    os.umask(0o077)
+    stamp = code_stamp()
+    scan = load_scan()
+    recorder = Recorder(scan.Scanner(smooth=1, names=False), scan.read_status, *paths())
+    while recorder.step(time.time(), time.monotonic()):
+        # Readings at the start of a minute share the wake-up with other timers.
+        time.sleep(PERIOD - time.time() % PERIOD)
+        if code_stamp() != stamp:
+            if code_stamp():
+                os.execv(os.path.realpath(__file__), sys.argv)
+            break
+    return 0
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        sys.exit(0)

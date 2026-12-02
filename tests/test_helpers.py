@@ -23,6 +23,7 @@ def load(name):
 
 powerd = load('battery-watch-powerd')
 scan = load('battery-watch-scan')
+record = load('battery-watch-record')
 NOON = time.mktime((2026, 12, 2, 12, 0, 0, 0, 0, -1))
 
 
@@ -211,6 +212,116 @@ class ScanTest(unittest.TestCase):
         self.assertEqual(scan.languages({'LANGUAGE': 'uk:de', 'LANG': 'en_US.UTF-8'}),
                          ['uk', 'de', 'en_US', 'en'])
         self.assertEqual(scan.languages({'LANG': 'C.UTF-8'}), [])
+
+
+class HistoryTest(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix='battery-watch-test-')
+        self.addCleanup(shutil.rmtree, self.dir)
+        self.folder, self.settings = f'{self.dir}/history', f'{self.dir}/settings.json'
+        self.status = {'on_battery': True, 'percent': 70, 'system_w': 11,
+                       'minute': {'system_w': 12.5, 'peak_w': 31, 'core_w': None}}
+        self.rows = [{'key': 'app:a', 'name': 'A', 'watts': 2.0, 'cpu': 9, 'gpu': 0, 'units': []},
+                     {'key': 'system', 'name': 'System', 'watts': 0.01, 'cpu': 0.1, 'gpu': 0}]
+        self.seen = []
+        self.rec = record.Recorder(self, lambda: self.status, self.folder, self.settings)
+
+    def sample(self, status):
+        """Stands in for the scanner."""
+        self.seen.append(status)
+        return self.rows
+
+    def lines(self):
+        out = []
+        for path in record.history_files(self.folder):
+            with open(path) as f:
+                out += [json.loads(line) for line in f]
+        return out
+
+    def test_one_line_a_minute(self):
+        for i in range(3):
+            self.assertTrue(self.rec.step(NOON + 60 * i, 60 * i))
+        lines = self.lines()
+        self.assertEqual([(r['t'] - int(NOON), r['s']) for r in lines], [(60, 60), (120, 60)])
+        self.assertEqual((lines[0]['watts'], lines[0]['peak']), (12.5, 31))
+        self.assertEqual(lines[0]['apps'],
+                         [{'key': 'app:a', 'name': 'A', 'watts': 2.0, 'cpu': 9, 'gpu': 0}])
+        self.assertEqual(self.seen[0]['system_w'], 12.5)
+
+    def test_sleep_and_short_readings_are_left_out(self):
+        self.rec.step(NOON, 0)
+        self.rec.step(NOON + 7200, 60)      # two hours asleep
+        self.rec.step(NOON + 7205, 65)      # five seconds later
+        self.assertEqual(self.lines(), [])
+        self.rec.step(NOON + 7265, 125)
+        self.assertEqual(len(self.lines()), 1)
+
+    def test_old_files_are_deleted(self):
+        os.makedirs(self.folder)
+        def put(name, hours):
+            with open(f'{self.folder}/{name}', 'w') as f:
+                f.write('')
+            os.utime(f'{self.folder}/{name}', (NOON - hours * 3600,) * 2)
+        put('2026-12-01_10.jsonl', 25)
+        put('2026-12-01_14.jsonl', 22)
+        put('notes.txt', 999)
+        self.rec.step(NOON, 0)
+        self.assertEqual(sorted(os.listdir(self.folder)), ['2026-12-01_14.jsonl', 'notes.txt'])
+        put('2026-11-30_14.jsonl', 46)
+        with open(self.settings, 'w') as f:
+            f.write('{"keep_days": 2}')
+        self.rec.step(NOON + 60, 60)
+        self.assertIn('2026-11-30_14.jsonl', os.listdir(self.folder))
+
+    def test_automatic_deletion_over_weeks(self):
+        """Every record lives for the chosen number of days and at most an hour more."""
+        for days in (1, 3, 30):
+            shutil.rmtree(self.folder, ignore_errors=True)
+            with open(self.settings, 'w') as f:
+                json.dump({'keep_days': days}, f)
+            rec = record.Recorder(self, lambda: self.status, self.folder, self.settings)
+            written = []
+            for i in range((days + 12) * 24 * 6):           # a step every 10 minutes
+                wall = NOON + i * 600
+                hour = i // 6
+                if hour % 24 < 8 or 24 * 4 <= hour < 24 * 7:
+                    continue        # switched off every night and for three days in a row
+                rec.step(wall, i * 600)
+                if os.path.exists(f'{self.folder}/{rec.file}'):
+                    os.utime(f'{self.folder}/{rec.file}', (wall, wall))
+                written.append(int(wall))
+                if i % 30 == 5:         # the last step before the next deletion
+                    kept = [r['t'] for r in self.lines()]
+                    self.assertGreaterEqual(min(kept, default=wall), wall - days * 86400 - 3600)
+                    fresh = [w for w in written if w > wall - days * 86400]
+                    # The first reading after a start has nothing to compare with.
+                    self.assertLessEqual(set(fresh) - set(kept), {written[0]})
+            self.assertGreater(written[-1] - written[0], days * 86400)
+
+    def test_recording_can_be_turned_off(self):
+        with open(self.settings, 'w') as f:
+            f.write('{"record": false}')
+        self.assertFalse(self.rec.step(NOON, 0))
+        self.assertEqual(self.seen, [])
+
+    def test_damaged_settings_give_defaults(self):
+        for text in ('', '[]', '{"keep_days": "x"}', '{"keep_days": null}'):
+            with open(self.settings, 'w') as f:
+                f.write(text)
+            self.assertEqual(record.read_settings(self.settings), record.DEFAULTS)
+        with open(self.settings, 'w') as f:
+            f.write('{"keep_days": 500}')
+        self.assertEqual(record.read_settings(self.settings)['keep_days'], 30)
+
+    def test_service_publishes_the_last_minute(self):
+        fs = FakeSys()
+        mon = powerd.Monitor(fs.root)
+        for watts in [10] * 11 + [40]:
+            fs.battery('Discharging', watts, 0)
+            fs.now += 5
+            st = mon.tick(fs.now, NOON)
+        self.assertEqual(st['minute']['peak_w'], 40)
+        self.assertEqual(st['minute']['system_w'], 12.5)
 
 
 class EnableTest(unittest.TestCase):

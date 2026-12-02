@@ -6,11 +6,9 @@ extension menu is open. With --text it prints a table.
 """
 import configparser
 import glob
-import http.client
 import json
 import os
 import re
-import socket
 import sys
 import time
 
@@ -195,15 +193,18 @@ def gpu_load(old, new, dt):
     return load
 
 
-class UnixHTTP(http.client.HTTPConnection):
-    def connect(self):
-        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        self.sock.settimeout(1.0)
-        self.sock.connect(DOCKER_SOCKET)
-
-
 def docker_names():
     """{id: name} of running containers; empty without access to Docker."""
+    # Imported here to keep the history recorder small: it never asks for names.
+    import http.client
+    import socket
+
+    class UnixHTTP(http.client.HTTPConnection):
+        def connect(self):
+            self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            self.sock.settimeout(1.0)
+            self.sock.connect(DOCKER_SOCKET)
+
     try:
         conn = UnixHTTP('localhost')
         conn.request('GET', '/containers/json')
@@ -236,7 +237,9 @@ def component_watts(status, gpu_total):
 
 
 class Scanner:
-    def __init__(self):
+    def __init__(self, smooth=SMOOTH, names=True):
+        self.smooth = smooth        # 1 turns smoothing off
+        self.names = names          # whether to ask Docker for container names
         self.uid = os.getuid()
         self.prev = None
         self.ema = {}
@@ -276,7 +279,7 @@ class Scanner:
             'system': ('system', 'system', 'System', None),
         }[kind]
 
-    def sample(self):
+    def sample(self, status=None):
         """Groups since the previous call, or None on the first call."""
         cur, prev = self.snapshot(), self.prev
         self.prev = cur
@@ -315,17 +318,17 @@ class Scanner:
         for key, r in rows.items():
             old = self.ema.get(key)
             if old:
-                r['cpu'] = old[0] + (r['cpu'] - old[0]) * SMOOTH
-                r['gpu'] = old[1] + (r['gpu'] - old[1]) * SMOOTH
+                r['cpu'] = old[0] + (r['cpu'] - old[0]) * self.smooth
+                r['gpu'] = old[1] + (r['gpu'] - old[1]) * self.smooth
         self.ema = {k: (r['cpu'], r['gpu']) for k, r in rows.items()}
         self.finish_docker(rows.get('docker'))
-        return self.add_watts(list(rows.values()))
+        return self.add_watts(list(rows.values()), status)
 
     def finish_docker(self, r):
         if not r:
             return
         ids = r['containers']
-        if set(ids) - set(self.docker):
+        if self.names and set(ids) - set(self.docker):
             self.docker = {i: None for i in ids} | docker_names()
         r['containers'] = sorted(self.docker[i] for i in ids if self.docker.get(i))
         n = len(ids)
@@ -333,10 +336,10 @@ class Scanner:
         r['name'] = f'Docker: {n} container{"" if n == 1 else "s"}'
 
     @staticmethod
-    def add_watts(rows):
+    def add_watts(rows, status=None):
         cpu_total = sum(r['cpu'] for r in rows) or 1
         gpu_total = sum(r['gpu'] for r in rows)
-        core_w, gpu_w = component_watts(read_status(), gpu_total)
+        core_w, gpu_w = component_watts(status or read_status(), gpu_total)
         for r in rows:
             r['watts'] = None
             if core_w is not None:

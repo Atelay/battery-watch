@@ -1,0 +1,13 @@
+[Unit]
+Description=Battery Watch: energy history
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/lib/battery-watch/battery-watch-record
+Restart=on-failure
+RestartSec=60
+Nice=19
+# Late wake-ups are fine, so the kernel may join them with others.
+TimerSlackNSec=500ms
+MemoryMax=64M
+NoNewPrivileges=yes

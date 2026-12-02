@@ -8,6 +8,7 @@ RAPL counters are readable only by root, because fast precise readings can be
 used for power side-channel attacks (PLATYPUS). That is why only the average
 over about 5 seconds, rounded to 0.1 W, is published.
 """
+import collections
 import glob
 import json
 import os
@@ -24,6 +25,7 @@ DEFAULT_REST_W = 4.5        # screen and other hardware until calibration is don
 BRIGHTNESS_SPAN_W = 3.0     # difference between minimum and full brightness
 CALIBRATED_SAMPLES = 60     # 60 samples of 5 seconds = 5 minutes on battery
 BUCKETS = 5
+MINUTE_TICKS = 12           # 12 samples of 5 seconds
 
 
 def read(path):
@@ -187,6 +189,7 @@ class Monitor:
         self.rapl = Rapl(root)
         self.last_time = None
         self.avg_w = None
+        self.recent = collections.deque(maxlen=MINUTE_TICKS)
         state = {}
         if state_path:
             try:
@@ -209,6 +212,7 @@ class Monitor:
         self.last_time = now
         if dt > INTERVAL * 4:
             dt = 0
+            self.recent.clear()
 
         discharging = bool(bat and bat['status'] == 'Discharging')
         on_battery = discharging and not sup['on_ac']
@@ -241,6 +245,9 @@ class Monitor:
         elif not on_battery:
             self.avg_w = None
 
+        self.recent.append({'system_w': system, 'package_w': package,
+                            'core_w': cpu.get('core'), 'gpu_w': cpu.get('gpu')})
+
         def r(x, n=1):
             return None if x is None else round(x, n)
 
@@ -259,9 +266,20 @@ class Monitor:
             'package_w': r(package), 'core_w': r(cpu.get('core')),
             'gpu_w': r(cpu.get('gpu')),
             'brightness': r(bright, 2),
+            'minute': self.minute(),
             'today': day,
             'days': [self.summary(d) for d in sorted(self.days)[-7:]],
         }
+
+    def minute(self):
+        """Averages over the last minute and its highest 5-second draw."""
+        out = {}
+        for key in ('system_w', 'package_w', 'core_w', 'gpu_w'):
+            vals = [s[key] for s in self.recent if s[key] is not None]
+            out[key] = round(sum(vals) / len(vals), 1) if vals else None
+            if key == 'system_w':
+                out['peak_w'] = round(max(vals), 1) if vals else None
+        return out
 
     def account(self, wall_clock, dt, battery_w, wall_w):
         date = time.strftime('%Y-%m-%d', time.localtime(wall_clock))
