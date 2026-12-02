@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -210,6 +211,40 @@ class ScanTest(unittest.TestCase):
         self.assertEqual(scan.languages({'LANGUAGE': 'uk:de', 'LANG': 'en_US.UTF-8'}),
                          ['uk', 'de', 'en_US', 'en'])
         self.assertEqual(scan.languages({'LANG': 'C.UTF-8'}), [])
+
+
+class EnableTest(unittest.TestCase):
+    """battery-watch-enable with stand-ins for gnome-extensions and gsettings."""
+
+    def run_enable(self, enabled, shell_knows=False):
+        home = tempfile.mkdtemp(prefix='battery-watch-test-')
+        self.addCleanup(shutil.rmtree, home)
+        stubs = {'gnome-extensions': f'exit {0 if shell_knows else 2}',
+                 'gsettings': f'[ "$1" = set ] && echo "$4" > "{home}/list" || cat "{home}/list"'}
+        for name, body in stubs.items():
+            with open(f'{home}/{name}', 'w') as f:
+                f.write(f'#!/bin/sh\n{body}\n')
+            os.chmod(f'{home}/{name}', 0o755)
+        with open(f'{home}/list', 'w') as f:
+            f.write(f'{enabled}\n')
+        env = {'HOME': home, 'PATH': f'{home}:/usr/bin:/bin'}
+        lists = []
+        for _ in range(2):      # the second run must change nothing
+            subprocess.run([f'{HELPERS}/battery-watch-enable'], env=env, check=True)
+            with open(f'{home}/list') as f:
+                lists.append(f.read().strip())
+        self.assertEqual(lists[0], lists[1])
+        self.assertTrue(os.path.exists(f'{home}/.config/battery-watch/enabled-once'))
+        return lists[0]
+
+    def test_new_extension_joins_the_list(self):
+        uuid = 'battery-watch@battery-watch'
+        self.assertEqual(self.run_enable('@as []'), f"['{uuid}']")
+        self.assertEqual(self.run_enable("['a@b', 'c@d']"), f"['a@b', 'c@d', '{uuid}']")
+        self.assertEqual(self.run_enable(f"['{uuid}', 'a@b']"), f"['{uuid}', 'a@b']")
+
+    def test_known_extension_is_enabled_by_the_shell(self):
+        self.assertEqual(self.run_enable("['a@b']", shell_knows=True), "['a@b']")
 
 
 if __name__ == '__main__':

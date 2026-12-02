@@ -3,18 +3,19 @@ battery lasts and which apps use the most energy.
 
 ## Highlights
 
-- **Your language.** The widget follows the system language: English, Chinese
-  (Simplified), French, German, Italian, Japanese, Polish, Portuguese (Brazil),
-  Russian, Spanish, Turkish and Ukrainian.
-- **English documentation** with a screenshot and an explanation of how accurate
-  each value is.
-- **MIT license.**
+- **One-command install and update** with `install.sh`.
+- **Ready at the next GNOME Shell start.** The installer turns the widget on
+  right away, so on X11 a quick restart of GNOME Shell (Alt+F2, `r`, Enter) is
+  enough and your apps stay open.
+- **English code comments** for contributors from any country.
 
-## Install
+## Install or update
 
-Download the `.deb` file below, then run in the download folder:
+    wget -qO- https://raw.githubusercontent.com/Atelay/battery-watch/main/install.sh | sh
 
-    sudo apt install ./battery-watch_1.1.0_all.deb
+Or download the `.deb` file below and run in the download folder:
+
+    sudo apt install ./battery-watch_1.2.0_all.deb
 
 Log out and log in again, and the widget appears on the panel. Run on battery
 for 5 minutes to refine the mains power estimate.

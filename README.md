@@ -39,14 +39,28 @@ speakers are very welcome: edit `po/<language>.po`, or copy
 You need Ubuntu 23.10 or newer with GNOME 45–49. Battery Watch is tested on
 Ubuntu 24.04 with GNOME 46.
 
+Run one command in a terminal. It downloads the latest release, installs it with
+`apt` and turns the widget on. The same command updates Battery Watch:
+
+    wget -qO- https://raw.githubusercontent.com/Atelay/battery-watch/main/install.sh | sh
+
+Then log out and log in again, and the widget appears on the panel. On X11 there
+is a quicker way that keeps your apps open: press Alt+F2, type `r` and press
+Enter.
+
+GNOME Shell looks for new extensions when it starts, which is why this step is
+needed. Extensions from extensions.gnome.org are loaded by GNOME Shell itself;
+Battery Watch comes as a package because it includes a system service.
+
+### Install from a file
+
 Download the `.deb` file from the
-[latest release](https://github.com/Atelay/battery-watch/releases/latest), then
-run in the download folder:
+[latest release](https://github.com/Atelay/battery-watch/releases/latest), run in
+the download folder, then log out and log in again:
 
     sudo apt install ./battery-watch_*_all.deb
 
-Log out and log in again, and the widget appears on the panel. To turn it on by
-hand:
+To turn the widget on by hand:
 
     gnome-extensions enable battery-watch@battery-watch
 

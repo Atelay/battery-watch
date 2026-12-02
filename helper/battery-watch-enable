@@ -1,7 +1,19 @@
 #!/bin/sh
 # Enables the extension once per user. If the user turns it off later,
 # it stays off.
+uuid=battery-watch@battery-watch
 mark="${XDG_CONFIG_HOME:-$HOME/.config}/battery-watch/enabled-once"
 [ -e "$mark" ] && exit 0
-gnome-extensions enable battery-watch@battery-watch || exit 0
+if ! gnome-extensions enable "$uuid" 2>/dev/null; then
+    # A running GNOME Shell finds new extensions only when it starts, so the
+    # extension goes to the list that GNOME Shell reads at the next start.
+    list=$(gsettings get org.gnome.shell enabled-extensions) || exit 0
+    case $list in
+        *"'$uuid'"*) new=$list ;;
+        "@as []") new="['$uuid']" ;;
+        "["*"]") new="${list%]}, '$uuid']" ;;
+        *) exit 0 ;;
+    esac
+    gsettings set org.gnome.shell enabled-extensions "$new" || exit 0
+fi
 mkdir -p "$(dirname "$mark")" && : > "$mark"
