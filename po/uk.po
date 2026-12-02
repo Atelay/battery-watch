@@ -167,3 +167,60 @@ msgid_plural "Docker: {n} containers"
 msgstr[0] "Docker: {n} контейнер"
 msgstr[1] "Docker: {n} контейнери"
 msgstr[2] "Docker: {n} контейнерів"
+
+msgid "{n} Wh"
+msgstr "{n} Вт·год"
+
+msgid "Energy history"
+msgstr "Історія споживання"
+
+msgid "All"
+msgstr "Усе"
+
+msgid "Average {power}"
+msgstr "У середньому {power}"
+
+msgid "used {energy}"
+msgstr "витрачено {energy}"
+
+msgid "Highest: {power} · {time}"
+msgstr "Максимум: {power} · {time}"
+
+msgid "peak {power}"
+msgstr "пік {power}"
+
+msgid "Average for the minute"
+msgstr "Середнє за хвилину"
+
+msgid "Highest within the minute"
+msgstr "Максимум у межах хвилини"
+
+msgid "On battery"
+msgstr "Від батареї"
+
+msgid "Show the whole period"
+msgstr "Показати весь період"
+
+msgid "Click the chart to see a minute, click an app to see it on the chart. Scroll to zoom, drag to move."
+msgstr "Натисніть на графік, щоб побачити хвилину, або на програму, щоб побачити її на графіку. Коліщатко змінює масштаб, перетягування зсуває графік."
+
+msgid "Everything else: screen, memory, Wi-Fi"
+msgstr "Усе інше: екран, пам’ять, Wi-Fi"
+
+msgid "No history yet"
+msgstr "Історії поки немає"
+
+msgid "The first minute appears here soon."
+msgstr "Перша хвилина скоро з’явиться тут."
+
+msgid "Record history"
+msgstr "Записувати історію"
+
+msgid "Days to keep"
+msgstr "Скільки днів зберігати"
+
+msgid "Older records are deleted automatically"
+msgstr "Старі записи видаляються автоматично"
+
+msgid "Open the log folder"
+msgstr "Відкрити теку журналів"

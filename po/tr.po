@@ -166,3 +166,60 @@ msgid "Docker: {n} container"
 msgid_plural "Docker: {n} containers"
 msgstr[0] "Docker: {n} kapsayıcı"
 msgstr[1] "Docker: {n} kapsayıcı"
+
+msgid "{n} Wh"
+msgstr "{n} Wh"
+
+msgid "Energy history"
+msgstr "Enerji geçmişi"
+
+msgid "All"
+msgstr "Tümü"
+
+msgid "Average {power}"
+msgstr "Ortalama {power}"
+
+msgid "used {energy}"
+msgstr "{energy} kullanıldı"
+
+msgid "Highest: {power} · {time}"
+msgstr "En yüksek: {power} · {time}"
+
+msgid "peak {power}"
+msgstr "tepe {power}"
+
+msgid "Average for the minute"
+msgstr "Dakikanın ortalaması"
+
+msgid "Highest within the minute"
+msgstr "Dakika içindeki en yüksek değer"
+
+msgid "On battery"
+msgstr "Pilde"
+
+msgid "Show the whole period"
+msgstr "Tüm dönemi göster"
+
+msgid "Click the chart to see a minute, click an app to see it on the chart. Scroll to zoom, drag to move."
+msgstr "Bir dakikayı görmek için grafiğe, bir uygulamayı grafikte görmek için uygulamaya tıklayın. Yakınlaştırmak için kaydırın, taşımak için sürükleyin."
+
+msgid "Everything else: screen, memory, Wi-Fi"
+msgstr "Diğer her şey: ekran, bellek, Wi-Fi"
+
+msgid "No history yet"
+msgstr "Henüz geçmiş yok"
+
+msgid "The first minute appears here soon."
+msgstr "İlk dakika birazdan burada görünecek."
+
+msgid "Record history"
+msgstr "Geçmişi kaydet"
+
+msgid "Days to keep"
+msgstr "Saklanacak gün sayısı"
+
+msgid "Older records are deleted automatically"
+msgstr "Eski kayıtlar otomatik olarak silinir"
+
+msgid "Open the log folder"
+msgstr "Günlük klasörünü aç"

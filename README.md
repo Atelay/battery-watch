@@ -18,10 +18,40 @@ in plain language.
   that runs without windows, *Stop* stops Docker containers. Each button asks
   for a second click.
 - **Quick savings:** a Power Saver switch and a button that dims the screen.
-- **Daily history:** average draw on battery and kWh taken from the wall.
+- **Energy history:** an interactive chart of every minute, with the apps behind
+  each spike.
+- **Daily totals:** average draw on battery and kWh taken from the wall.
 - **Light on resources:** sensors are read every 5 seconds (about 0.05% of one
-  CPU core on the test laptop), and apps are scanned only while the menu is open.
+  CPU core on the test laptop). The app list is scanned while the menu is open,
+  and the history takes one reading a minute (about 0.07% of one core and 7 MB of
+  memory).
 - **Private:** no data leaves your computer.
+
+## Energy history
+
+Open the widget menu and choose *Energy history*.
+
+![Energy history window with sample data](docs/history.png)
+
+*The picture shows sample data.*
+
+- **Find a spike:** the *Highest* button jumps to the biggest one in view.
+- **See what caused it:** point at the chart or click it to get the list of apps
+  for that minute.
+- **Follow one app:** click it in the list to draw its line on the chart.
+- **Move around:** scroll to zoom, drag to move, arrow keys to step by a minute.
+
+The thick line is the average for the minute, the thin one is the highest
+5-second draw within it. Power per app is an estimate, averaged over the minute.
+
+The settings button turns recording on and off and sets how long records are
+kept: from 1 to 30 days, 1 day by default. Older records are deleted
+automatically within an hour. The same place has a button that opens the log
+folder, `~/.local/state/battery-watch/history`. The logs are plain JSON lines,
+about 0.6 MB a day, and only your user can read them.
+
+Records are deleted while the widget is on, and also when you open the history
+window.
 
 ## Languages
 
@@ -68,7 +98,10 @@ To turn the widget on by hand:
 
     sudo apt purge battery-watch
 
-`purge` also deletes the collected statistics. Use `remove` to keep them.
+`purge` also deletes the collected statistics. Use `remove` to keep them. The
+energy history belongs to your user, delete it with:
+
+    rm -r ~/.local/state/battery-watch/history
 
 ## How accurate is it?
 
@@ -99,6 +132,8 @@ Good to know:
 | --- | --- |
 | `battery-watch.service` | Reads the sensors every 5 seconds. It runs as root because the kernel reserves the processor's energy counters for root. It has no network access and publishes only rounded 5-second averages. |
 | `battery-watch-scan` | Estimates power per app while the menu is open. It runs as your user. |
+| `battery-watch-record` | Adds one line to the energy history every minute and deletes old records. It runs as your user, with a 64 MB memory limit. |
+| Energy history window | A GTK program that draws the chart. It runs only while the window is open. |
 | GNOME Shell extension | Shows the result on the panel. |
 
 See the app list in a terminal:

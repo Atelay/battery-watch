@@ -167,3 +167,60 @@ msgid_plural "Docker: {n} containers"
 msgstr[0] "Docker: {n} контейнер"
 msgstr[1] "Docker: {n} контейнера"
 msgstr[2] "Docker: {n} контейнеров"
+
+msgid "{n} Wh"
+msgstr "{n} Вт·ч"
+
+msgid "Energy history"
+msgstr "История расхода"
+
+msgid "All"
+msgstr "Всё"
+
+msgid "Average {power}"
+msgstr "В среднем {power}"
+
+msgid "used {energy}"
+msgstr "потрачено {energy}"
+
+msgid "Highest: {power} · {time}"
+msgstr "Максимум: {power} · {time}"
+
+msgid "peak {power}"
+msgstr "пик {power}"
+
+msgid "Average for the minute"
+msgstr "Среднее за минуту"
+
+msgid "Highest within the minute"
+msgstr "Максимум внутри минуты"
+
+msgid "On battery"
+msgstr "От батареи"
+
+msgid "Show the whole period"
+msgstr "Показать весь период"
+
+msgid "Click the chart to see a minute, click an app to see it on the chart. Scroll to zoom, drag to move."
+msgstr "Нажмите на график, чтобы увидеть минуту, или на программу, чтобы увидеть её на графике. Колесо меняет масштаб, перетаскивание сдвигает график."
+
+msgid "Everything else: screen, memory, Wi-Fi"
+msgstr "Всё остальное: экран, память, Wi-Fi"
+
+msgid "No history yet"
+msgstr "Истории пока нет"
+
+msgid "The first minute appears here soon."
+msgstr "Первая минута скоро появится здесь."
+
+msgid "Record history"
+msgstr "Записывать историю"
+
+msgid "Days to keep"
+msgstr "Сколько дней хранить"
+
+msgid "Older records are deleted automatically"
+msgstr "Старые записи удаляются автоматически"
+
+msgid "Open the log folder"
+msgstr "Открыть папку логов"

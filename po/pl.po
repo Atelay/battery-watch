@@ -167,3 +167,60 @@ msgid_plural "Docker: {n} containers"
 msgstr[0] "Docker: {n} kontener"
 msgstr[1] "Docker: {n} kontenery"
 msgstr[2] "Docker: {n} kontenerów"
+
+msgid "{n} Wh"
+msgstr "{n} Wh"
+
+msgid "Energy history"
+msgstr "Historia zużycia energii"
+
+msgid "All"
+msgstr "Wszystko"
+
+msgid "Average {power}"
+msgstr "Średnio {power}"
+
+msgid "used {energy}"
+msgstr "zużyto {energy}"
+
+msgid "Highest: {power} · {time}"
+msgstr "Maksimum: {power} · {time}"
+
+msgid "peak {power}"
+msgstr "szczyt {power}"
+
+msgid "Average for the minute"
+msgstr "Średnia z minuty"
+
+msgid "Highest within the minute"
+msgstr "Maksimum w ciągu minuty"
+
+msgid "On battery"
+msgstr "Na baterii"
+
+msgid "Show the whole period"
+msgstr "Pokaż cały okres"
+
+msgid "Click the chart to see a minute, click an app to see it on the chart. Scroll to zoom, drag to move."
+msgstr "Kliknij wykres, aby zobaczyć minutę, lub aplikację, aby zobaczyć ją na wykresie. Przewijanie zmienia powiększenie, przeciąganie przesuwa wykres."
+
+msgid "Everything else: screen, memory, Wi-Fi"
+msgstr "Wszystko inne: ekran, pamięć, Wi-Fi"
+
+msgid "No history yet"
+msgstr "Brak historii"
+
+msgid "The first minute appears here soon."
+msgstr "Pierwsza minuta wkrótce się tu pojawi."
+
+msgid "Record history"
+msgstr "Zapisuj historię"
+
+msgid "Days to keep"
+msgstr "Ile dni przechowywać"
+
+msgid "Older records are deleted automatically"
+msgstr "Starsze zapisy są usuwane automatycznie"
+
+msgid "Open the log folder"
+msgstr "Otwórz folder dzienników"

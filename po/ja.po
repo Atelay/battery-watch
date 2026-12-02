@@ -165,3 +165,60 @@ msgstr "問題が発生しました"
 msgid "Docker: {n} container"
 msgid_plural "Docker: {n} containers"
 msgstr[0] "Docker: コンテナ {n} 個"
+
+msgid "{n} Wh"
+msgstr "{n} Wh"
+
+msgid "Energy history"
+msgstr "電力の履歴"
+
+msgid "All"
+msgstr "すべて"
+
+msgid "Average {power}"
+msgstr "平均 {power}"
+
+msgid "used {energy}"
+msgstr "使用量 {energy}"
+
+msgid "Highest: {power} · {time}"
+msgstr "最大: {power} · {time}"
+
+msgid "peak {power}"
+msgstr "ピーク {power}"
+
+msgid "Average for the minute"
+msgstr "1 分間の平均"
+
+msgid "Highest within the minute"
+msgstr "1 分間の最大"
+
+msgid "On battery"
+msgstr "バッテリー使用中"
+
+msgid "Show the whole period"
+msgstr "期間全体を表示"
+
+msgid "Click the chart to see a minute, click an app to see it on the chart. Scroll to zoom, drag to move."
+msgstr "グラフをクリックするとその 1 分の詳細、アプリをクリックするとグラフ上の推移を表示します。スクロールで拡大縮小、ドラッグで移動します。"
+
+msgid "Everything else: screen, memory, Wi-Fi"
+msgstr "その他: 画面、メモリ、Wi-Fi"
+
+msgid "No history yet"
+msgstr "履歴はまだありません"
+
+msgid "The first minute appears here soon."
+msgstr "最初の 1 分がまもなく表示されます。"
+
+msgid "Record history"
+msgstr "履歴を記録する"
+
+msgid "Days to keep"
+msgstr "保存する日数"
+
+msgid "Older records are deleted automatically"
+msgstr "古い記録は自動的に削除されます"
+
+msgid "Open the log folder"
+msgstr "ログフォルダーを開く"

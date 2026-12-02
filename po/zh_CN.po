@@ -165,3 +165,60 @@ msgstr "出错了"
 msgid "Docker: {n} container"
 msgid_plural "Docker: {n} containers"
 msgstr[0] "Docker：{n} 个容器"
+
+msgid "{n} Wh"
+msgstr "{n} Wh"
+
+msgid "Energy history"
+msgstr "耗电历史"
+
+msgid "All"
+msgstr "全部"
+
+msgid "Average {power}"
+msgstr "平均 {power}"
+
+msgid "used {energy}"
+msgstr "已用 {energy}"
+
+msgid "Highest: {power} · {time}"
+msgstr "最高：{power} · {time}"
+
+msgid "peak {power}"
+msgstr "峰值 {power}"
+
+msgid "Average for the minute"
+msgstr "每分钟平均值"
+
+msgid "Highest within the minute"
+msgstr "一分钟内的最高值"
+
+msgid "On battery"
+msgstr "使用电池"
+
+msgid "Show the whole period"
+msgstr "显示整个时段"
+
+msgid "Click the chart to see a minute, click an app to see it on the chart. Scroll to zoom, drag to move."
+msgstr "点击图表查看某一分钟，点击应用可在图表中显示它。滚动缩放，拖动平移。"
+
+msgid "Everything else: screen, memory, Wi-Fi"
+msgstr "其他：屏幕、内存、Wi-Fi"
+
+msgid "No history yet"
+msgstr "暂无历史记录"
+
+msgid "The first minute appears here soon."
+msgstr "第一分钟的数据很快会显示在这里。"
+
+msgid "Record history"
+msgstr "记录历史"
+
+msgid "Days to keep"
+msgstr "保留天数"
+
+msgid "Older records are deleted automatically"
+msgstr "较早的记录会自动删除"
+
+msgid "Open the log folder"
+msgstr "打开日志文件夹"

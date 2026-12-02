@@ -17,6 +17,7 @@ python3 po/compile.py "$ext/locale"
 install -D -m 755 -t "$root/usr/lib/battery-watch" helper/*
 install -D -m 644 -t "$root/usr/lib/systemd/system" systemd/battery-watch.service
 install -D -m 644 -t "$root/usr/lib/systemd/user" systemd/battery-watch-history.service
+install -D -m 644 -t "$root/usr/share/applications" io.github.atelay.BatteryWatch.desktop
 install -D -m 644 -t "$root/etc/xdg/autostart" autostart/battery-watch-enable.desktop
 install -D -m 644 README.md "$root/usr/share/doc/battery-watch/README.md"
 install -m 644 LICENSE "$root/usr/share/doc/battery-watch/copyright"

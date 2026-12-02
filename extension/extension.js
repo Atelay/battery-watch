@@ -15,6 +15,8 @@ import {_, fill, setTranslator} from './i18n.js';
 
 const STATUS_PATH = '/run/battery-watch/status.json';
 const SCAN_PATH = '/usr/lib/battery-watch/battery-watch-scan';
+const HISTORY_APP = 'io.github.atelay.BatteryWatch.desktop';
+const HISTORY_SERVICE = 'battery-watch-history.service';
 const REFRESH_SECONDS = 5;
 const STALE_SECONDS = 30;
 const MAX_ROWS = 6;
@@ -118,6 +120,7 @@ class BatteryWatchIndicator extends PanelMenu.Button {
 
         this._buildMenu();
         this._connectServices();
+        this._startRecorder();
         this.menu.connect('open-state-changed', (_menu, open) => {
             if (open)
                 this._startScan();
@@ -190,6 +193,26 @@ class BatteryWatchIndicator extends PanelMenu.Button {
         this._days = new PopupMenu.PopupSubMenuMenuItem(_('Energy use by day'));
         this.menu.addMenuItem(this._days);
         this._daysText = '';
+
+        const history = new PopupMenu.PopupMenuItem(_('Energy history'));
+        history.connect('activate', () =>
+            Shell.AppSystem.get_default().lookup_app(HISTORY_APP)?.activate());
+        this.menu.addMenuItem(history);
+    }
+
+    // The recorder is a user service, so it keeps going while the screen is locked.
+    _startRecorder() {
+        Gio.DBus.session.call('org.freedesktop.systemd1', '/org/freedesktop/systemd1',
+            'org.freedesktop.systemd1.Manager', 'StartUnit',
+            new GLib.Variant('(ss)', [HISTORY_SERVICE, 'replace']),
+            null, Gio.DBusCallFlags.NONE, -1, this._cancellable, (bus, result) => {
+                try {
+                    bus.call_finish(result);
+                } catch (e) {
+                    if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                        console.warn(`Battery Watch: ${e.message}`);
+                }
+            });
     }
 
     _connectServices() {

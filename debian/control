@@ -3,7 +3,8 @@ Version: @VERSION@
 Section: gnome
 Priority: optional
 Architecture: all
-Depends: python3 (>= 3.10), gnome-shell (>= 45), gnome-shell (<< 50~), systemd
+Depends: python3 (>= 3.10), gnome-shell (>= 45), gnome-shell (<< 50~), systemd, gjs,
+ gir1.2-gtk-4.0, gir1.2-adw-1 (>= 1.4)
 Recommends: power-profiles-daemon
 Installed-Size: @SIZE@
 Maintainer: Battery Watch <battery-watch@localhost>

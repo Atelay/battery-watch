@@ -166,3 +166,60 @@ msgid "Docker: {n} container"
 msgid_plural "Docker: {n} containers"
 msgstr[0] "Docker: {n} contêiner"
 msgstr[1] "Docker: {n} contêineres"
+
+msgid "{n} Wh"
+msgstr "{n} Wh"
+
+msgid "Energy history"
+msgstr "Histórico de energia"
+
+msgid "All"
+msgstr "Tudo"
+
+msgid "Average {power}"
+msgstr "Média {power}"
+
+msgid "used {energy}"
+msgstr "{energy} usados"
+
+msgid "Highest: {power} · {time}"
+msgstr "Máximo: {power} · {time}"
+
+msgid "peak {power}"
+msgstr "pico {power}"
+
+msgid "Average for the minute"
+msgstr "Média do minuto"
+
+msgid "Highest within the minute"
+msgstr "Máximo dentro do minuto"
+
+msgid "On battery"
+msgstr "Na bateria"
+
+msgid "Show the whole period"
+msgstr "Mostrar todo o período"
+
+msgid "Click the chart to see a minute, click an app to see it on the chart. Scroll to zoom, drag to move."
+msgstr "Clique no gráfico para ver um minuto ou em um aplicativo para vê-lo no gráfico. Role para ampliar, arraste para mover."
+
+msgid "Everything else: screen, memory, Wi-Fi"
+msgstr "Todo o resto: tela, memória, Wi-Fi"
+
+msgid "No history yet"
+msgstr "Ainda não há histórico"
+
+msgid "The first minute appears here soon."
+msgstr "O primeiro minuto aparecerá aqui em breve."
+
+msgid "Record history"
+msgstr "Gravar histórico"
+
+msgid "Days to keep"
+msgstr "Dias a manter"
+
+msgid "Older records are deleted automatically"
+msgstr "Registros antigos são excluídos automaticamente"
+
+msgid "Open the log folder"
+msgstr "Abrir a pasta de registros"

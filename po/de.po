@@ -166,3 +166,60 @@ msgid "Docker: {n} container"
 msgid_plural "Docker: {n} containers"
 msgstr[0] "Docker: {n} Container"
 msgstr[1] "Docker: {n} Container"
+
+msgid "{n} Wh"
+msgstr "{n} Wh"
+
+msgid "Energy history"
+msgstr "Energieverlauf"
+
+msgid "All"
+msgstr "Alles"
+
+msgid "Average {power}"
+msgstr "Durchschnitt {power}"
+
+msgid "used {energy}"
+msgstr "{energy} verbraucht"
+
+msgid "Highest: {power} · {time}"
+msgstr "Höchstwert: {power} · {time}"
+
+msgid "peak {power}"
+msgstr "Spitze {power}"
+
+msgid "Average for the minute"
+msgstr "Durchschnitt der Minute"
+
+msgid "Highest within the minute"
+msgstr "Höchstwert innerhalb der Minute"
+
+msgid "On battery"
+msgstr "Im Akkubetrieb"
+
+msgid "Show the whole period"
+msgstr "Gesamten Zeitraum zeigen"
+
+msgid "Click the chart to see a minute, click an app to see it on the chart. Scroll to zoom, drag to move."
+msgstr "Klicken Sie auf das Diagramm, um eine Minute zu sehen, oder auf eine App, um sie im Diagramm zu sehen. Scrollen zum Zoomen, ziehen zum Verschieben."
+
+msgid "Everything else: screen, memory, Wi-Fi"
+msgstr "Alles andere: Bildschirm, Speicher, WLAN"
+
+msgid "No history yet"
+msgstr "Noch kein Verlauf"
+
+msgid "The first minute appears here soon."
+msgstr "Die erste Minute erscheint hier in Kürze."
+
+msgid "Record history"
+msgstr "Verlauf aufzeichnen"
+
+msgid "Days to keep"
+msgstr "Tage aufbewahren"
+
+msgid "Older records are deleted automatically"
+msgstr "Ältere Einträge werden automatisch gelöscht"
+
+msgid "Open the log folder"
+msgstr "Protokollordner öffnen"

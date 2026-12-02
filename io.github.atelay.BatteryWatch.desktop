@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Battery Watch
+Comment=Energy history: power draw and the apps behind it, minute by minute
+Exec=gjs -m /usr/share/gnome-shell/extensions/battery-watch@battery-watch/history.js
+Icon=preferences-system-power
+Categories=System;Monitor;
+Keywords=battery;power;energy;watt;
+StartupNotify=true
+StartupWMClass=io.github.atelay.BatteryWatch
