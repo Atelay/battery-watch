@@ -39,12 +39,11 @@ speakers are very welcome: edit `po/<language>.po`, or copy
 You need Ubuntu 23.10 or newer with GNOME 45–49. Battery Watch is tested on
 Ubuntu 24.04 with GNOME 46.
 
-Build the package and install it:
+Download the `.deb` file from the
+[latest release](https://github.com/Atelay/battery-watch/releases/latest), then
+run in the download folder:
 
-    git clone https://github.com/Atelay/battery-watch.git
-    cd battery-watch
-    ./build.sh
-    sudo apt install ./dist/battery-watch_*_all.deb
+    sudo apt install ./battery-watch_*_all.deb
 
 Log out and log in again, and the widget appears on the panel. To turn it on by
 hand:
@@ -105,6 +104,10 @@ If the widget has no data, check the service:
 different brightness levels.
 
 Bug reports, test results from other laptops and pull requests are welcome.
+
+To publish a release, update `version-name` in `extension/metadata.json` and
+`docs/release-notes.md`, then push a matching tag such as `v1.1.0`. GitHub
+Actions runs the tests, builds the package and attaches it to the release.
 
 ## About AI
 

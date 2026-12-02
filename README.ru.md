@@ -15,7 +15,10 @@
 
 Нужна Ubuntu 23.10 или новее с GNOME 45–49. Проверено на Ubuntu 24.04 (GNOME 46).
 
-    sudo apt install ./battery-watch_1.0.0_all.deb
+Скачайте `.deb` из [последнего релиза](https://github.com/Atelay/battery-watch/releases/latest)
+и выполните в папке загрузки:
+
+    sudo apt install ./battery-watch_*_all.deb
 
 Потом выйдите из сеанса и войдите снова. Виджет появится на панели сам.
 Если не появился:
