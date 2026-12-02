@@ -1,0 +1,168 @@
+# Turkish translation of Battery Watch.
+msgid ""
+msgstr ""
+"Project-Id-Version: battery-watch\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "{n} W"
+msgstr "{n} W"
+
+msgid "{m} min"
+msgstr "{m} dk"
+
+msgid "{h} h"
+msgstr "{h} sa"
+
+msgid "{h} h {m} min"
+msgstr "{h} sa {m} dk"
+
+msgid "{n} kWh"
+msgstr "{n} kWh"
+
+msgid "no data"
+msgstr "veri yok"
+
+msgid "measuring…"
+msgstr "ölçülüyor…"
+
+msgid "on mains"
+msgstr "prizde"
+
+msgid "No data"
+msgstr "Veri yok"
+
+msgid "The measuring service is not running. Check it with:"
+msgstr "Ölçüm hizmeti çalışmıyor. Şununla denetleyin:"
+
+msgid "Battery {percent}%"
+msgstr "Pil %{percent}"
+
+msgid "Measuring…"
+msgstr "Ölçülüyor…"
+
+msgid "About {time} left"
+msgstr "Yaklaşık {time} kaldı"
+
+msgid "Using {power}"
+msgstr "Tüketim {power}"
+
+msgid "On mains power"
+msgstr "Prize bağlı"
+
+msgid "This computer has no processor power sensor,\nso power use is shown only on battery."
+msgstr "Bu bilgisayarda işlemci güç algılayıcısı yok,\nbu yüzden tüketim yalnızca pilde görünür."
+
+msgid "Charging takes another {power}"
+msgstr "Şarj için ayrıca {power} kullanılıyor"
+
+msgid "About {power} from the wall"
+msgstr "Prizden yaklaşık {power}"
+
+msgid "About {energy} from the wall today"
+msgstr "Bugün prizden yaklaşık {energy}"
+
+msgid "Rough estimate: run on battery for 5 minutes to refine it"
+msgstr "Kaba tahmin: iyileştirmek için 5 dakika pilde çalıştırın"
+
+msgid "Laptop uses ≈ {power}"
+msgstr "Dizüstü ≈ {power} tüketiyor"
+
+msgid "CPU and GPU {cpu}, screen and the rest {rest}"
+msgstr "İşlemci ve ekran kartı {cpu}, ekran ve diğerleri {rest}"
+
+msgid "Desktop and display"
+msgstr "Masaüstü ve görüntü"
+
+msgid "Desktop background services"
+msgstr "Masaüstü arka plan hizmetleri"
+
+msgid "System"
+msgstr "Sistem"
+
+msgid "high"
+msgstr "yüksek"
+
+msgid "moderate"
+msgstr "orta"
+
+msgid "low"
+msgstr "düşük"
+
+msgid "almost nothing"
+msgstr "neredeyse hiç"
+
+msgid "if closed: +{time}"
+msgstr "kapatılırsa: +{time}"
+
+msgid "on battery {power}, {time}"
+msgstr "pilde {power}, {time}"
+
+msgid "from the wall {energy}"
+msgstr "prizden {energy}"
+
+msgid "not enough data"
+msgstr "yeterli veri yok"
+
+# The BCP 47 tag of your language, for number and date formats.
+msgid "en-US"
+msgstr "tr-TR"
+
+msgid "Sure?"
+msgstr "Emin misiniz?"
+
+msgid "Top energy users"
+msgstr "En çok tüketenler"
+
+msgid "Save energy"
+msgstr "Enerji tasarrufu"
+
+msgid "Power Saver mode"
+msgstr "Güç tasarrufu kipi"
+
+msgid "Dim to {percent}%"
+msgstr "%{percent} düzeyine kıs"
+
+msgid "Energy use by day"
+msgstr "Günlere göre tüketim"
+
+msgid "Screen brightness {percent}%"
+msgstr "Ekran parlaklığı %{percent}"
+
+msgid "Higher than usual: the usual is {power}"
+msgstr "Normalden yüksek: olağan değer {power}"
+
+msgid "Battery capacity: {percent}% of new"
+msgstr "Pil kapasitesi: yeninin %{percent} kadarı"
+
+msgid "Could not get the app list"
+msgstr "Uygulama listesi alınamadı"
+
+msgid "Stop"
+msgstr "Durdur"
+
+msgid "Close"
+msgstr "Kapat"
+
+msgid "Quit"
+msgstr "Sonlandır"
+
+msgid "Docker containers stopped"
+msgstr "Docker kapsayıcıları durduruldu"
+
+msgid "Start again: {command}"
+msgstr "Yeniden başlat: {command}"
+
+msgid "{app}: closed"
+msgstr "{app}: kapatıldı"
+
+msgid "Something went wrong"
+msgstr "Bir sorun oluştu"
+
+msgid "Docker: {n} container"
+msgid_plural "Docker: {n} containers"
+msgstr[0] "Docker: {n} kapsayıcı"
+msgstr[1] "Docker: {n} kapsayıcı"

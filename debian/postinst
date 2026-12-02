@@ -4,5 +4,5 @@ if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
     systemctl daemon-reload
     systemctl enable battery-watch.service
     systemctl restart battery-watch.service || true
-    echo "Battery Watch установлен. Выйдите из сеанса и войдите снова: виджет появится на панели."
+    echo "Battery Watch is installed. Log out and log in again to see it on the panel."
 fi

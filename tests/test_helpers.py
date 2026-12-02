@@ -205,9 +205,11 @@ class ScanTest(unittest.TestCase):
         rows = [{'cpu': 0.75, 'gpu': 0.0}, {'cpu': 0.25, 'gpu': 0.5}]
         self.assertEqual([r['watts'] for r in scan.Scanner.add_watts(rows)], [4.5, 3.5])
 
-    def test_plural(self):
-        words = [scan.plural(n, 'один', 'два', 'пять') for n in (1, 3, 6, 11, 21, 12)]
-        self.assertEqual(words, ['один', 'два', 'пять', 'пять', 'один', 'пять'])
+    def test_languages(self):
+        self.assertEqual(scan.languages({'LANG': 'pt_BR.UTF-8'}), ['pt_BR', 'pt'])
+        self.assertEqual(scan.languages({'LANGUAGE': 'uk:de', 'LANG': 'en_US.UTF-8'}),
+                         ['uk', 'de', 'en_US', 'en'])
+        self.assertEqual(scan.languages({'LANG': 'C.UTF-8'}), [])
 
 
 if __name__ == '__main__':

@@ -1,0 +1,167 @@
+# Simplified Chinese translation of Battery Watch.
+msgid ""
+msgstr ""
+"Project-Id-Version: battery-watch\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "{n} W"
+msgstr "{n} 瓦"
+
+msgid "{m} min"
+msgstr "{m} 分钟"
+
+msgid "{h} h"
+msgstr "{h} 小时"
+
+msgid "{h} h {m} min"
+msgstr "{h} 小时 {m} 分钟"
+
+msgid "{n} kWh"
+msgstr "{n} 千瓦时"
+
+msgid "no data"
+msgstr "无数据"
+
+msgid "measuring…"
+msgstr "测量中…"
+
+msgid "on mains"
+msgstr "外接电源"
+
+msgid "No data"
+msgstr "无数据"
+
+msgid "The measuring service is not running. Check it with:"
+msgstr "测量服务未运行。请检查："
+
+msgid "Battery {percent}%"
+msgstr "电池 {percent}%"
+
+msgid "Measuring…"
+msgstr "测量中…"
+
+msgid "About {time} left"
+msgstr "大约还能用 {time}"
+
+msgid "Using {power}"
+msgstr "功耗 {power}"
+
+msgid "On mains power"
+msgstr "使用外接电源"
+
+msgid "This computer has no processor power sensor,\nso power use is shown only on battery."
+msgstr "此电脑没有处理器功耗传感器，\n因此仅在使用电池时显示功耗。"
+
+msgid "Charging takes another {power}"
+msgstr "充电另需 {power}"
+
+msgid "About {power} from the wall"
+msgstr "插座取电约 {power}"
+
+msgid "About {energy} from the wall today"
+msgstr "今日插座用电约 {energy}"
+
+msgid "Rough estimate: run on battery for 5 minutes to refine it"
+msgstr "粗略估算：使用电池 5 分钟后会更准确"
+
+msgid "Laptop uses ≈ {power}"
+msgstr "笔记本功耗 ≈ {power}"
+
+msgid "CPU and GPU {cpu}, screen and the rest {rest}"
+msgstr "CPU 和 GPU {cpu}，屏幕及其他 {rest}"
+
+msgid "Desktop and display"
+msgstr "桌面与显示"
+
+msgid "Desktop background services"
+msgstr "桌面后台服务"
+
+msgid "System"
+msgstr "系统"
+
+msgid "high"
+msgstr "高"
+
+msgid "moderate"
+msgstr "中等"
+
+msgid "low"
+msgstr "低"
+
+msgid "almost nothing"
+msgstr "几乎没有"
+
+msgid "if closed: +{time}"
+msgstr "关闭后：+{time}"
+
+msgid "on battery {power}, {time}"
+msgstr "电池 {power}，{time}"
+
+msgid "from the wall {energy}"
+msgstr "插座 {energy}"
+
+msgid "not enough data"
+msgstr "数据不足"
+
+# The BCP 47 tag of your language, for number and date formats.
+msgid "en-US"
+msgstr "zh-CN"
+
+msgid "Sure?"
+msgstr "确定？"
+
+msgid "Top energy users"
+msgstr "耗电最多"
+
+msgid "Save energy"
+msgstr "节省电量"
+
+msgid "Power Saver mode"
+msgstr "省电模式"
+
+msgid "Dim to {percent}%"
+msgstr "调暗至 {percent}%"
+
+msgid "Energy use by day"
+msgstr "每日用电"
+
+msgid "Screen brightness {percent}%"
+msgstr "屏幕亮度 {percent}%"
+
+msgid "Higher than usual: the usual is {power}"
+msgstr "高于平时：平时为 {power}"
+
+msgid "Battery capacity: {percent}% of new"
+msgstr "电池容量：新电池的 {percent}%"
+
+msgid "Could not get the app list"
+msgstr "无法获取应用列表"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "Quit"
+msgstr "结束"
+
+msgid "Docker containers stopped"
+msgstr "Docker 容器已停止"
+
+msgid "Start again: {command}"
+msgstr "重新启动：{command}"
+
+msgid "{app}: closed"
+msgstr "{app}：已关闭"
+
+msgid "Something went wrong"
+msgstr "出错了"
+
+msgid "Docker: {n} container"
+msgid_plural "Docker: {n} containers"
+msgstr[0] "Docker：{n} 个容器"

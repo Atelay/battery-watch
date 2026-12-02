@@ -1,5 +1,5 @@
 [Unit]
-Description=Battery Watch: измерение потребления ноутбука
+Description=Battery Watch: laptop power measurement
 ConditionVirtualization=no
 
 [Service]

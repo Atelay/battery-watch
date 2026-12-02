@@ -23,7 +23,16 @@ in plain language.
   CPU core on the test laptop), and apps are scanned only while the menu is open.
 - **Private:** no data leaves your computer.
 
-The interface is in Russian.
+## Languages
+
+The widget follows your system language: English, Chinese (Simplified), French,
+German, Italian, Japanese, Polish, Portuguese (Brazil), Russian, Spanish,
+Turkish and Ukrainian. Other languages get English. GNOME loads a translation
+when the GNOME language pack for that language is installed.
+
+The translations are made with the help of AI, so corrections from native
+speakers are very welcome: edit `po/<language>.po`, or copy
+`po/battery-watch.pot` to start a new language.
 
 ## Install
 
@@ -89,8 +98,8 @@ If the widget has no data, check the service:
 
 ## Development
 
-`./build.sh` runs the tests and builds the package in `dist/`. It needs Python 3
-and `dpkg-deb`; Node.js is optional and runs the formatting tests.
+`./build.sh` runs the tests, compiles the translations and builds the package in
+`dist/`. It needs Python 3 and `dpkg-deb`; Node.js is optional and runs the formatting tests.
 
 `tools/brightness-test.py` measures how many watts your screen takes at
 different brightness levels.

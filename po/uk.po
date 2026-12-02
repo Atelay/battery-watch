@@ -1,0 +1,169 @@
+# Ukrainian translation of Battery Watch.
+msgid ""
+msgstr ""
+"Project-Id-Version: battery-watch\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "{n} W"
+msgstr "{n} Вт"
+
+msgid "{m} min"
+msgstr "{m} хв"
+
+msgid "{h} h"
+msgstr "{h} год"
+
+msgid "{h} h {m} min"
+msgstr "{h} год {m} хв"
+
+msgid "{n} kWh"
+msgstr "{n} кВт·год"
+
+msgid "no data"
+msgstr "немає даних"
+
+msgid "measuring…"
+msgstr "вимірюю…"
+
+msgid "on mains"
+msgstr "від мережі"
+
+msgid "No data"
+msgstr "Немає даних"
+
+msgid "The measuring service is not running. Check it with:"
+msgstr "Служба вимірювання не запущена. Перевірте:"
+
+msgid "Battery {percent}%"
+msgstr "Батарея {percent}%"
+
+msgid "Measuring…"
+msgstr "Вимірюю…"
+
+msgid "About {time} left"
+msgstr "Вистачить приблизно на {time}"
+
+msgid "Using {power}"
+msgstr "Споживання {power}"
+
+msgid "On mains power"
+msgstr "Живлення від мережі"
+
+msgid "This computer has no processor power sensor,\nso power use is shown only on battery."
+msgstr "На цьому комп’ютері немає датчика потужності процесора,\nтому споживання видно лише від батареї."
+
+msgid "Charging takes another {power}"
+msgstr "Ще {power} іде на заряджання"
+
+msgid "About {power} from the wall"
+msgstr "З розетки приблизно {power}"
+
+msgid "About {energy} from the wall today"
+msgstr "Сьогодні з розетки приблизно {energy}"
+
+msgid "Rough estimate: run on battery for 5 minutes to refine it"
+msgstr "Оцінка груба: уточниться після 5 хвилин від батареї"
+
+msgid "Laptop uses ≈ {power}"
+msgstr "Ноутбук споживає ≈ {power}"
+
+msgid "CPU and GPU {cpu}, screen and the rest {rest}"
+msgstr "Процесор і відеокарта {cpu}, екран та інше {rest}"
+
+msgid "Desktop and display"
+msgstr "Робочий стіл і виведення на екран"
+
+msgid "Desktop background services"
+msgstr "Фонові служби робочого столу"
+
+msgid "System"
+msgstr "Система"
+
+msgid "high"
+msgstr "багато"
+
+msgid "moderate"
+msgstr "помітно"
+
+msgid "low"
+msgstr "небагато"
+
+msgid "almost nothing"
+msgstr "майже нічого"
+
+msgid "if closed: +{time}"
+msgstr "якщо закрити: +{time}"
+
+msgid "on battery {power}, {time}"
+msgstr "від батареї {power}, {time}"
+
+msgid "from the wall {energy}"
+msgstr "з розетки {energy}"
+
+msgid "not enough data"
+msgstr "замало даних"
+
+# The BCP 47 tag of your language, for number and date formats.
+msgid "en-US"
+msgstr "uk-UA"
+
+msgid "Sure?"
+msgstr "Точно?"
+
+msgid "Top energy users"
+msgstr "Що споживає найбільше"
+
+msgid "Save energy"
+msgstr "Як заощадити"
+
+msgid "Power Saver mode"
+msgstr "Режим енергозбереження"
+
+msgid "Dim to {percent}%"
+msgstr "Зменшити до {percent}%"
+
+msgid "Energy use by day"
+msgstr "Споживання за днями"
+
+msgid "Screen brightness {percent}%"
+msgstr "Яскравість екрана {percent}%"
+
+msgid "Higher than usual: the usual is {power}"
+msgstr "Споживання вище звичайного: зазвичай {power}"
+
+msgid "Battery capacity: {percent}% of new"
+msgstr "Ємність батареї: {percent}% від нової"
+
+msgid "Could not get the app list"
+msgstr "Не вдалося отримати список програм"
+
+msgid "Stop"
+msgstr "Зупинити"
+
+msgid "Close"
+msgstr "Закрити"
+
+msgid "Quit"
+msgstr "Завершити"
+
+msgid "Docker containers stopped"
+msgstr "Контейнери Docker зупинено"
+
+msgid "Start again: {command}"
+msgstr "Запустити знову: {command}"
+
+msgid "{app}: closed"
+msgstr "{app}: програму завершено"
+
+msgid "Something went wrong"
+msgstr "Не вдалося"
+
+msgid "Docker: {n} container"
+msgid_plural "Docker: {n} containers"
+msgstr[0] "Docker: {n} контейнер"
+msgstr[1] "Docker: {n} контейнери"
+msgstr[2] "Docker: {n} контейнерів"

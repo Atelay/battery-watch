@@ -1,8 +1,8 @@
 #!/usr/bin/python3
-"""Сколько ватт берёт экран при разной яркости. Около 3,5 минут, Esc прерывает.
+"""Measure how many watts the screen takes at different brightness levels.
 
-Показывает чёрное и белое поле на основном экране, меняет яркость и в конце
-(и при любом прерывании) возвращает прежнюю.
+Takes about 3.5 minutes, Esc stops it. Shows a black and a white field on the
+main screen, changes the brightness and restores it at the end or when stopped.
 """
 import argparse
 import json
@@ -19,8 +19,8 @@ from gi.repository import Gdk, Gio, GLib, Gtk
 
 STATUS = '/run/battery-watch/status.json'
 RESULT = os.path.expanduser('~/.local/state/battery-watch/brightness.txt')
-PHASES = [('чёрное поле', 'black', 30), ('белое поле', 'white', 30), ('белое поле', 'white', 60),
-          ('белое поле', 'white', 80), ('белое поле', 'white', 100)]
+PHASES = [('black', 'black', 30), ('white', 'white', 30), ('white', 'white', 60),
+          ('white', 'white', 80), ('white', 'white', 100)]
 
 
 def status():
@@ -93,7 +93,7 @@ class Test:
         return False
 
     def sample(self):
-        # Датчик батареи отстаёт, поэтому начало каждого шага не считаем.
+        # The battery sensor lags, so the start of each step is skipped.
         if time.monotonic() - self.started > self.seconds * 0.4:
             st = status()
             if st['on_battery'] and st['system_w'] is not None:
@@ -104,14 +104,14 @@ class Test:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--seconds', type=float, default=40)
-    ap.add_argument('--no-brightness', action='store_true', help='не менять яркость (проверка)')
-    ap.add_argument('--with-game', action='store_true', help='не требовать закрыть GeForce NOW')
+    ap.add_argument('--no-brightness', action='store_true', help='keep the brightness as it is (dry run)')
+    ap.add_argument('--with-game', action='store_true', help='run with GeForce NOW open')
     args = ap.parse_args()
     if not status()['on_battery']:
-        sys.exit('Отключите зарядку: от сети датчик батареи расход не показывает.')
+        sys.exit('Unplug the charger: the battery sensor shows the draw only on battery.')
     if subprocess.run(['pgrep', '-x', 'GeForceNOW'], capture_output=True).returncode == 0 \
             and not (args.no_brightness or args.with_game):
-        sys.exit('Сначала закройте GeForce NOW: он искажает замер.')
+        sys.exit('Close GeForce NOW first: it distorts the result.')
     brightness = None if args.no_brightness else Brightness()
     before = brightness.get() if brightness else None
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
@@ -128,13 +128,13 @@ def main():
             brightness.set(before)
         if inhibit:
             inhibit.terminate()
-    lines = ['Яркость  Картинка      Весь ноутбук  Экран и остальное  Замеров']
+    lines = ['Brightness  Picture  Whole laptop  Screen and the rest  Samples']
     for name, percent, system, rest, n in test.rows:
-        lines.append(f'{percent:>5}%   {name:<12}  {system:>7.1f} Вт   {rest:>10.1f} Вт   {n:>9}')
+        lines.append(f'{percent:>9}%  {name:<7}  {system:>10.1f} W  {rest:>17.1f} W  {n:>7}')
     if not test.done:
-        lines.append('Прервано раньше времени.')
+        lines.append('Stopped early.')
     if before is not None:
-        lines.append(f'Яркость возвращена на {before}%.')
+        lines.append(f'Brightness restored to {before}%.')
     text = '\n'.join(lines)
     print(text)
     if not args.no_brightness:

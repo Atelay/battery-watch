@@ -11,6 +11,7 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import * as Format from './format.js';
+import {_, fill, setTranslator} from './i18n.js';
 
 const STATUS_PATH = '/run/battery-watch/status.json';
 const SCAN_PATH = '/usr/lib/battery-watch/battery-watch-scan';
@@ -70,12 +71,12 @@ class BatteryWatchAppRow extends PopupMenu.PopupBaseMenuItem {
 
     update(group, status, action, confirming) {
         this.group = group;
-        this._name.text = group.name;
+        this._name.text = Format.groupName(group);
         this._details.text = Format.groupDetails(group, status);
         this._details.style_class = `bw-details ${Format.level(group).style}`;
         this._icon.gicon = iconFor(group);
         this._button.visible = action !== null;
-        this._button.label = confirming ? 'Точно?' : action ?? '';
+        this._button.label = confirming ? _('Sure?') : action ?? '';
         if (confirming)
             this._button.add_style_class_name('bw-confirm');
         else
@@ -144,9 +145,9 @@ class BatteryWatchIndicator extends PanelMenu.Button {
         header.add_child(box);
         this.menu.addMenuItem(header);
 
-        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem('Что расходует больше всего'));
+        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(_('Top energy users')));
         this._placeholder = staticItem();
-        this._placeholderLabel = new St.Label({text: 'Измеряю…'});
+        this._placeholderLabel = new St.Label({text: _('Measuring…')});
         this._placeholder.add_child(this._placeholderLabel);
         this.menu.addMenuItem(this._placeholder);
         this._list = new PopupMenu.PopupMenuSection();
@@ -159,8 +160,8 @@ class BatteryWatchIndicator extends PanelMenu.Button {
             this._list.addMenuItem(row);
         }
 
-        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem('Как сэкономить'));
-        this._saver = new PopupMenu.PopupSwitchMenuItem('Режим энергосбережения', false);
+        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(_('Save energy')));
+        this._saver = new PopupMenu.PopupSwitchMenuItem(_('Power Saver mode'), false);
         this._saver.connect('toggled', (_item, on) => {
             if (this._profiles)
                 this._profiles.ActiveProfile = on ? 'power-saver' : 'balanced';
@@ -171,7 +172,8 @@ class BatteryWatchIndicator extends PanelMenu.Button {
 
         this._dim = staticItem();
         this._dimLabel = new St.Label({x_expand: true, y_align: Clutter.ActorAlign.CENTER});
-        const dimButton = makeButton(`Убавить до ${SAVER_BRIGHTNESS}%`);
+        const dimButton = makeButton(
+            fill(_('Dim to {percent}%'), {percent: SAVER_BRIGHTNESS}));
         dimButton.connect('clicked', () => {
             if (this._brightness)
                 this._brightness.Brightness = SAVER_BRIGHTNESS;
@@ -185,7 +187,7 @@ class BatteryWatchIndicator extends PanelMenu.Button {
         this._tip.add_child(this._tipLabel);
         this.menu.addMenuItem(this._tip);
 
-        this._days = new PopupMenu.PopupSubMenuMenuItem('Расход по дням');
+        this._days = new PopupMenu.PopupSubMenuMenuItem(_('Energy use by day'));
         this.menu.addMenuItem(this._days);
         this._daysText = '';
     }
@@ -253,14 +255,15 @@ class BatteryWatchIndicator extends PanelMenu.Button {
 
         const bright = this._brightness?.Brightness ?? -1;
         this._dim.visible = bright > SAVER_BRIGHTNESS;
-        this._dimLabel.text = `Яркость экрана ${bright}%`;
+        this._dimLabel.text = fill(_('Screen brightness {percent}%'), {percent: bright});
 
         const st = this._status;
         const usual = Format.usualWatts(st);
         const above = st?.on_battery && usual && st.average_w > usual * 1.3;
         this._tip.visible = Boolean(above);
         if (above)
-            this._tipLabel.text = `Расход выше обычного: обычно ${Format.watts(usual)}`;
+            this._tipLabel.text = fill(_('Higher than usual: the usual is {power}'),
+                {power: Format.watts(usual)});
     }
 
     _updateDays() {
@@ -279,7 +282,8 @@ class BatteryWatchIndicator extends PanelMenu.Button {
         if (health) {
             const item = staticItem();
             item.add_child(new St.Label({
-                text: `Ёмкость батареи: ${health}% от новой`, style_class: 'bw-line',
+                text: fill(_('Battery capacity: {percent}% of new'), {percent: health}),
+                style_class: 'bw-line',
             }));
             this._days.menu.addMenuItem(item);
         }
@@ -291,7 +295,7 @@ class BatteryWatchIndicator extends PanelMenu.Button {
         this._update();
         this._refresh();
         this._groups = [];
-        this._showGroups('Измеряю…');
+        this._showGroups(_('Measuring…'));
         try {
             const proc = Gio.Subprocess.new([SCAN_PATH], Gio.SubprocessFlags.STDOUT_PIPE);
             const stream = new Gio.DataInputStream({base_stream: proc.get_stdout_pipe()});
@@ -299,7 +303,7 @@ class BatteryWatchIndicator extends PanelMenu.Button {
             this._readScan(this._scan);
         } catch (e) {
             console.warn(`Battery Watch: ${e.message}`);
-            this._showGroups('Не удалось получить список программ');
+            this._showGroups(_('Could not get the app list'));
         }
     }
 
@@ -311,7 +315,7 @@ class BatteryWatchIndicator extends PanelMenu.Button {
                 if (scan !== this._scan)
                     return;
                 if (line === null) {
-                    this._showGroups('Не удалось получить список программ');
+                    this._showGroups(_('Could not get the app list'));
                     return;
                 }
                 groups = JSON.parse(line).groups;
@@ -382,12 +386,12 @@ class BatteryWatchIndicator extends PanelMenu.Button {
 
     _actionLabel(group) {
         if (group.kind === 'docker')
-            return group.containers.length > 0 ? 'Остановить' : null;
+            return group.containers.length > 0 ? _('Stop') : null;
         if (group.kind !== 'app')
             return null;
         if (this._windowedApps(group).length > 0)
-            return 'Закрыть';
-        return this._stoppableUnits(group).length > 0 ? 'Завершить' : null;
+            return _('Close');
+        return this._stoppableUnits(group).length > 0 ? _('Quit') : null;
     }
 
     // Терминал без окон не завершаем: в нём могут идти чужие задачи.
@@ -416,8 +420,8 @@ class BatteryWatchIndicator extends PanelMenu.Button {
         if (group.kind === 'docker') {
             const names = group.containers;
             this._run(['docker', 'stop', ...names],
-                'Контейнеры Docker остановлены',
-                `Запустить снова: docker start ${names.join(' ')}`);
+                _('Docker containers stopped'),
+                fill(_('Start again: {command}'), {command: `docker start ${names.join(' ')}`}));
             return;
         }
         const apps = this._windowedApps(group);
@@ -429,7 +433,7 @@ class BatteryWatchIndicator extends PanelMenu.Button {
         const units = this._stoppableUnits(group);
         if (units.length > 0) {
             this._run(['systemctl', '--user', 'kill', '--signal=SIGTERM', '--', ...units],
-                `${group.name}: программа завершена`, '');
+                fill(_('{app}: closed'), {app: group.name}), '');
         }
     }
 
@@ -451,13 +455,13 @@ class BatteryWatchIndicator extends PanelMenu.Button {
                     if (proc.get_successful())
                         Main.notify(doneTitle, doneText);
                     else
-                        Main.notify('Не получилось', stderr.trim());
+                        Main.notify(_('Something went wrong'), stderr.trim());
                 } catch (e) {
-                    Main.notify('Не получилось', e.message);
+                    Main.notify(_('Something went wrong'), e.message);
                 }
             });
         } catch (e) {
-            Main.notify('Не получилось', e.message);
+            Main.notify(_('Something went wrong'), e.message);
         }
     }
 
@@ -479,6 +483,7 @@ class BatteryWatchIndicator extends PanelMenu.Button {
 
 export default class BatteryWatchExtension extends Extension {
     enable() {
+        setTranslator(this);
         this._indicator = new Indicator();
         Main.panel.addToStatusArea(this.uuid, this._indicator);
     }
@@ -486,5 +491,6 @@ export default class BatteryWatchExtension extends Extension {
     disable() {
         this._indicator?.destroy();
         this._indicator = null;
+        setTranslator(null);
     }
 }

@@ -1,0 +1,168 @@
+# Template for a new translation of Battery Watch.
+msgid ""
+msgstr ""
+"Project-Id-Version: battery-watch\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "{n} W"
+msgstr ""
+
+msgid "{m} min"
+msgstr ""
+
+msgid "{h} h"
+msgstr ""
+
+msgid "{h} h {m} min"
+msgstr ""
+
+msgid "{n} kWh"
+msgstr ""
+
+msgid "no data"
+msgstr ""
+
+msgid "measuring…"
+msgstr ""
+
+msgid "on mains"
+msgstr ""
+
+msgid "No data"
+msgstr ""
+
+msgid "The measuring service is not running. Check it with:"
+msgstr ""
+
+msgid "Battery {percent}%"
+msgstr ""
+
+msgid "Measuring…"
+msgstr ""
+
+msgid "About {time} left"
+msgstr ""
+
+msgid "Using {power}"
+msgstr ""
+
+msgid "On mains power"
+msgstr ""
+
+msgid "This computer has no processor power sensor,\nso power use is shown only on battery."
+msgstr ""
+
+msgid "Charging takes another {power}"
+msgstr ""
+
+msgid "About {power} from the wall"
+msgstr ""
+
+msgid "About {energy} from the wall today"
+msgstr ""
+
+msgid "Rough estimate: run on battery for 5 minutes to refine it"
+msgstr ""
+
+msgid "Laptop uses ≈ {power}"
+msgstr ""
+
+msgid "CPU and GPU {cpu}, screen and the rest {rest}"
+msgstr ""
+
+msgid "Desktop and display"
+msgstr ""
+
+msgid "Desktop background services"
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "high"
+msgstr ""
+
+msgid "moderate"
+msgstr ""
+
+msgid "low"
+msgstr ""
+
+msgid "almost nothing"
+msgstr ""
+
+msgid "if closed: +{time}"
+msgstr ""
+
+msgid "on battery {power}, {time}"
+msgstr ""
+
+msgid "from the wall {energy}"
+msgstr ""
+
+msgid "not enough data"
+msgstr ""
+
+# The BCP 47 tag of your language, for number and date formats.
+msgid "en-US"
+msgstr ""
+
+msgid "Sure?"
+msgstr ""
+
+msgid "Top energy users"
+msgstr ""
+
+msgid "Save energy"
+msgstr ""
+
+msgid "Power Saver mode"
+msgstr ""
+
+msgid "Dim to {percent}%"
+msgstr ""
+
+msgid "Energy use by day"
+msgstr ""
+
+msgid "Screen brightness {percent}%"
+msgstr ""
+
+msgid "Higher than usual: the usual is {power}"
+msgstr ""
+
+msgid "Battery capacity: {percent}% of new"
+msgstr ""
+
+msgid "Could not get the app list"
+msgstr ""
+
+msgid "Stop"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Quit"
+msgstr ""
+
+msgid "Docker containers stopped"
+msgstr ""
+
+msgid "Start again: {command}"
+msgstr ""
+
+msgid "{app}: closed"
+msgstr ""
+
+msgid "Something went wrong"
+msgstr ""
+
+msgid "Docker: {n} container"
+msgid_plural "Docker: {n} containers"
+msgstr[0] ""
+msgstr[1] ""

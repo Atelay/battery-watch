@@ -36,6 +36,16 @@ def desktop_dirs():
             '/var/lib/snapd/desktop/applications']
 
 
+def languages(env=os.environ):
+    """User languages in order of preference: pt_BR.UTF-8 gives pt_BR, then pt."""
+    out = []
+    main = env.get('LC_ALL') or env.get('LC_MESSAGES') or env.get('LANG') or ''
+    for item in [*(env.get('LANGUAGE') or '').split(':'), main]:
+        tag = re.split(r'[.@]', item)[0]
+        out += [tag, tag.split('_')[0]]
+    return [t for t in dict.fromkeys(out) if t and t not in ('C', 'POSIX')]
+
+
 def find_desktop(app_id, dirs=None):
     """(имя, иконка, показывать ли в меню) из файла .desktop или None."""
     for d in dirs or desktop_dirs():
@@ -49,8 +59,8 @@ def find_desktop(app_id, dirs=None):
             entry = cp['Desktop Entry']
         except (configparser.Error, KeyError, UnicodeError, OSError):
             continue
-        lang = (os.environ.get('LANG') or '').split('_')[0]
-        name = entry.get(f'Name[{lang}]') or entry.get('Name') or app_id
+        names = [entry.get(f'Name[{lang}]') for lang in languages()]
+        name = next((n for n in names if n), None) or entry.get('Name') or app_id
         return name, entry.get('Icon'), entry.get('NoDisplay', '').lower() != 'true'
     return None
 
@@ -204,14 +214,6 @@ def docker_names():
         return {}
 
 
-def plural(n, one, few, many):
-    if n % 10 == 1 and n % 100 != 11:
-        return one
-    if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
-        return few
-    return many
-
-
 def read_status():
     try:
         with open(STATUS) as f:
@@ -269,9 +271,9 @@ class Scanner:
             kind = 'session'
         return {
             'docker': ('docker', 'docker', 'Docker', None),
-            'desktop': ('desktop', 'desktop', 'Рабочий стол и вывод на экран', None),
-            'session': ('session', 'session', 'Фоновые службы рабочего стола', None),
-            'system': ('system', 'system', 'Система Ubuntu', None),
+            'desktop': ('desktop', 'desktop', 'Desktop and display', None),
+            'session': ('session', 'session', 'Desktop background services', None),
+            'system': ('system', 'system', 'System', None),
         }[kind]
 
     def sample(self):
@@ -305,7 +307,7 @@ class Scanner:
         if cur['root'] and prev['root']:
             # Ядро и обработка прерываний не входят ни в одну службу.
             rest = cur['root'] - prev['root'] - seen
-            row('system', 'system', 'Система Ubuntu', None)['cpu'] += max(0, rest) / 1e6 / dt
+            row('system', 'system', 'System', None)['cpu'] += max(0, rest) / 1e6 / dt
         for cid, client in cur['gpu'].items():
             if cid in prev['gpu']:
                 by_path[cur['pids'][client[0]]]['gpu'] += gpu_load(prev['gpu'][cid], client, dt)
@@ -327,7 +329,8 @@ class Scanner:
             self.docker = {i: None for i in ids} | docker_names()
         r['containers'] = sorted(self.docker[i] for i in ids if self.docker.get(i))
         n = len(ids)
-        r['name'] = f'Docker: {n} {plural(n, "контейнер", "контейнера", "контейнеров")}'
+        r['count'] = n
+        r['name'] = f'Docker: {n} container{"" if n == 1 else "s"}'
 
     @staticmethod
     def add_watts(rows):
@@ -358,7 +361,7 @@ def main():
         delay = INTERVAL
         rows = scanner.sample()
         if text:
-            print(f'{"Программа":<34}{"Вт":>6}{"Проц. %":>9}{"Видео %":>9}')
+            print(f'{"App":<34}{"W":>6}{"CPU %":>9}{"GPU %":>9}')
             for r in rows[:12]:
                 w = '—' if r['watts'] is None else f'{r["watts"]:.1f}'
                 print(f'{r["name"][:33]:<34}{w:>6}{r["cpu"]:>9}{r["gpu"]:>9}')

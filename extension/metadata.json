@@ -1,7 +1,9 @@
 {
   "uuid": "battery-watch@battery-watch",
   "name": "Battery Watch",
-  "description": "Показывает, сколько энергии потребляет ноутбук от батареи и от сети, какие программы расходуют больше всего и что можно закрыть.",
+  "description": "Shows how much power your laptop uses on battery and on mains, which apps use the most energy and what you can close.",
+  "url": "https://github.com/Atelay/battery-watch",
+  "gettext-domain": "battery-watch",
   "version-name": "1.0.0",
   "shell-version": ["45", "46", "47", "48", "49"]
 }

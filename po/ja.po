@@ -1,0 +1,167 @@
+# Japanese translation of Battery Watch.
+msgid ""
+msgstr ""
+"Project-Id-Version: battery-watch\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "{n} W"
+msgstr "{n} W"
+
+msgid "{m} min"
+msgstr "{m} 分"
+
+msgid "{h} h"
+msgstr "{h} 時間"
+
+msgid "{h} h {m} min"
+msgstr "{h} 時間 {m} 分"
+
+msgid "{n} kWh"
+msgstr "{n} kWh"
+
+msgid "no data"
+msgstr "データなし"
+
+msgid "measuring…"
+msgstr "測定中…"
+
+msgid "on mains"
+msgstr "電源接続"
+
+msgid "No data"
+msgstr "データなし"
+
+msgid "The measuring service is not running. Check it with:"
+msgstr "測定サービスが動作していません。確認コマンド:"
+
+msgid "Battery {percent}%"
+msgstr "バッテリー {percent}%"
+
+msgid "Measuring…"
+msgstr "測定中…"
+
+msgid "About {time} left"
+msgstr "残り約 {time}"
+
+msgid "Using {power}"
+msgstr "消費電力 {power}"
+
+msgid "On mains power"
+msgstr "電源に接続中"
+
+msgid "This computer has no processor power sensor,\nso power use is shown only on battery."
+msgstr "このコンピューターにはプロセッサーの電力センサーがないため、\n消費電力はバッテリー使用時のみ表示されます。"
+
+msgid "Charging takes another {power}"
+msgstr "充電にさらに {power}"
+
+msgid "About {power} from the wall"
+msgstr "コンセントから約 {power}"
+
+msgid "About {energy} from the wall today"
+msgstr "今日のコンセント使用量 約 {energy}"
+
+msgid "Rough estimate: run on battery for 5 minutes to refine it"
+msgstr "大まかな推定値です。バッテリーで 5 分使うと精度が上がります"
+
+msgid "Laptop uses ≈ {power}"
+msgstr "ノート PC の消費電力 ≈ {power}"
+
+msgid "CPU and GPU {cpu}, screen and the rest {rest}"
+msgstr "CPU と GPU {cpu}、画面など {rest}"
+
+msgid "Desktop and display"
+msgstr "デスクトップと画面表示"
+
+msgid "Desktop background services"
+msgstr "デスクトップのバックグラウンドサービス"
+
+msgid "System"
+msgstr "システム"
+
+msgid "high"
+msgstr "多い"
+
+msgid "moderate"
+msgstr "中程度"
+
+msgid "low"
+msgstr "少ない"
+
+msgid "almost nothing"
+msgstr "ほぼなし"
+
+msgid "if closed: +{time}"
+msgstr "終了すると +{time}"
+
+msgid "on battery {power}, {time}"
+msgstr "バッテリー {power}、{time}"
+
+msgid "from the wall {energy}"
+msgstr "コンセント {energy}"
+
+msgid "not enough data"
+msgstr "データ不足"
+
+# The BCP 47 tag of your language, for number and date formats.
+msgid "en-US"
+msgstr "ja-JP"
+
+msgid "Sure?"
+msgstr "本当に？"
+
+msgid "Top energy users"
+msgstr "電力を多く使うアプリ"
+
+msgid "Save energy"
+msgstr "電力を節約"
+
+msgid "Power Saver mode"
+msgstr "省電力モード"
+
+msgid "Dim to {percent}%"
+msgstr "{percent}% まで暗くする"
+
+msgid "Energy use by day"
+msgstr "日別の使用電力"
+
+msgid "Screen brightness {percent}%"
+msgstr "画面の明るさ {percent}%"
+
+msgid "Higher than usual: the usual is {power}"
+msgstr "通常より多い消費です: 通常は {power}"
+
+msgid "Battery capacity: {percent}% of new"
+msgstr "バッテリー容量: 新品の {percent}%"
+
+msgid "Could not get the app list"
+msgstr "アプリの一覧を取得できませんでした"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Close"
+msgstr "閉じる"
+
+msgid "Quit"
+msgstr "終了"
+
+msgid "Docker containers stopped"
+msgstr "Docker コンテナを停止しました"
+
+msgid "Start again: {command}"
+msgstr "再開するには: {command}"
+
+msgid "{app}: closed"
+msgstr "{app}: 終了しました"
+
+msgid "Something went wrong"
+msgstr "問題が発生しました"
+
+msgid "Docker: {n} container"
+msgid_plural "Docker: {n} containers"
+msgstr[0] "Docker: コンテナ {n} 個"

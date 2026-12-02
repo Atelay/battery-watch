@@ -1,0 +1,169 @@
+# Polish translation of Battery Watch.
+msgid ""
+msgstr ""
+"Project-Id-Version: battery-watch\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "{n} W"
+msgstr "{n} W"
+
+msgid "{m} min"
+msgstr "{m} min"
+
+msgid "{h} h"
+msgstr "{h} godz."
+
+msgid "{h} h {m} min"
+msgstr "{h} godz. {m} min"
+
+msgid "{n} kWh"
+msgstr "{n} kWh"
+
+msgid "no data"
+msgstr "brak danych"
+
+msgid "measuring…"
+msgstr "pomiar…"
+
+msgid "on mains"
+msgstr "z sieci"
+
+msgid "No data"
+msgstr "Brak danych"
+
+msgid "The measuring service is not running. Check it with:"
+msgstr "Usługa pomiaru nie działa. Sprawdź:"
+
+msgid "Battery {percent}%"
+msgstr "Bateria {percent}%"
+
+msgid "Measuring…"
+msgstr "Pomiar…"
+
+msgid "About {time} left"
+msgstr "Wystarczy na około {time}"
+
+msgid "Using {power}"
+msgstr "Zużycie {power}"
+
+msgid "On mains power"
+msgstr "Zasilanie z sieci"
+
+msgid "This computer has no processor power sensor,\nso power use is shown only on battery."
+msgstr "Ten komputer nie ma czujnika mocy procesora,\ndlatego zużycie widać tylko na baterii."
+
+msgid "Charging takes another {power}"
+msgstr "Ładowanie pobiera dodatkowo {power}"
+
+msgid "About {power} from the wall"
+msgstr "Z gniazdka około {power}"
+
+msgid "About {energy} from the wall today"
+msgstr "Dziś z gniazdka około {energy}"
+
+msgid "Rough estimate: run on battery for 5 minutes to refine it"
+msgstr "Zgrubny szacunek: 5 minut na baterii go poprawi"
+
+msgid "Laptop uses ≈ {power}"
+msgstr "Laptop zużywa ≈ {power}"
+
+msgid "CPU and GPU {cpu}, screen and the rest {rest}"
+msgstr "Procesor i grafika {cpu}, ekran i reszta {rest}"
+
+msgid "Desktop and display"
+msgstr "Pulpit i obraz"
+
+msgid "Desktop background services"
+msgstr "Usługi pulpitu w tle"
+
+msgid "System"
+msgstr "System"
+
+msgid "high"
+msgstr "dużo"
+
+msgid "moderate"
+msgstr "umiarkowanie"
+
+msgid "low"
+msgstr "mało"
+
+msgid "almost nothing"
+msgstr "prawie nic"
+
+msgid "if closed: +{time}"
+msgstr "po zamknięciu: +{time}"
+
+msgid "on battery {power}, {time}"
+msgstr "na baterii {power}, {time}"
+
+msgid "from the wall {energy}"
+msgstr "z gniazdka {energy}"
+
+msgid "not enough data"
+msgstr "za mało danych"
+
+# The BCP 47 tag of your language, for number and date formats.
+msgid "en-US"
+msgstr "pl-PL"
+
+msgid "Sure?"
+msgstr "Na pewno?"
+
+msgid "Top energy users"
+msgstr "Co zużywa najwięcej"
+
+msgid "Save energy"
+msgstr "Oszczędzanie energii"
+
+msgid "Power Saver mode"
+msgstr "Tryb oszczędzania energii"
+
+msgid "Dim to {percent}%"
+msgstr "Przyciemnij do {percent}%"
+
+msgid "Energy use by day"
+msgstr "Zużycie według dni"
+
+msgid "Screen brightness {percent}%"
+msgstr "Jasność ekranu {percent}%"
+
+msgid "Higher than usual: the usual is {power}"
+msgstr "Więcej niż zwykle: zazwyczaj {power}"
+
+msgid "Battery capacity: {percent}% of new"
+msgstr "Pojemność baterii: {percent}% nowej"
+
+msgid "Could not get the app list"
+msgstr "Nie udało się pobrać listy programów"
+
+msgid "Stop"
+msgstr "Zatrzymaj"
+
+msgid "Close"
+msgstr "Zamknij"
+
+msgid "Quit"
+msgstr "Zakończ"
+
+msgid "Docker containers stopped"
+msgstr "Zatrzymano kontenery Docker"
+
+msgid "Start again: {command}"
+msgstr "Uruchom ponownie: {command}"
+
+msgid "{app}: closed"
+msgstr "{app}: zakończono"
+
+msgid "Something went wrong"
+msgstr "Coś poszło nie tak"
+
+msgid "Docker: {n} container"
+msgid_plural "Docker: {n} containers"
+msgstr[0] "Docker: {n} kontener"
+msgstr[1] "Docker: {n} kontenery"
+msgstr[2] "Docker: {n} kontenerów"

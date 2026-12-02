@@ -1,0 +1,168 @@
+# Italian translation of Battery Watch.
+msgid ""
+msgstr ""
+"Project-Id-Version: battery-watch\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "{n} W"
+msgstr "{n} W"
+
+msgid "{m} min"
+msgstr "{m} min"
+
+msgid "{h} h"
+msgstr "{h} h"
+
+msgid "{h} h {m} min"
+msgstr "{h} h {m} min"
+
+msgid "{n} kWh"
+msgstr "{n} kWh"
+
+msgid "no data"
+msgstr "nessun dato"
+
+msgid "measuring…"
+msgstr "misuro…"
+
+msgid "on mains"
+msgstr "a rete"
+
+msgid "No data"
+msgstr "Nessun dato"
+
+msgid "The measuring service is not running. Check it with:"
+msgstr "Il servizio di misura non è attivo. Controlla con:"
+
+msgid "Battery {percent}%"
+msgstr "Batteria {percent}%"
+
+msgid "Measuring…"
+msgstr "Misurazione…"
+
+msgid "About {time} left"
+msgstr "Autonomia di circa {time}"
+
+msgid "Using {power}"
+msgstr "Consumo {power}"
+
+msgid "On mains power"
+msgstr "Alimentazione di rete"
+
+msgid "This computer has no processor power sensor,\nso power use is shown only on battery."
+msgstr "Questo computer non ha un sensore di potenza del processore,\nquindi il consumo si vede solo a batteria."
+
+msgid "Charging takes another {power}"
+msgstr "La ricarica usa altri {power}"
+
+msgid "About {power} from the wall"
+msgstr "Circa {power} dalla presa"
+
+msgid "About {energy} from the wall today"
+msgstr "Oggi circa {energy} dalla presa"
+
+msgid "Rough estimate: run on battery for 5 minutes to refine it"
+msgstr "Stima approssimativa: usa la batteria per 5 minuti per affinarla"
+
+msgid "Laptop uses ≈ {power}"
+msgstr "Il portatile consuma ≈ {power}"
+
+msgid "CPU and GPU {cpu}, screen and the rest {rest}"
+msgstr "CPU e GPU {cpu}, schermo e resto {rest}"
+
+msgid "Desktop and display"
+msgstr "Desktop e schermo"
+
+msgid "Desktop background services"
+msgstr "Servizi in background del desktop"
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "high"
+msgstr "alto"
+
+msgid "moderate"
+msgstr "moderato"
+
+msgid "low"
+msgstr "basso"
+
+msgid "almost nothing"
+msgstr "quasi nulla"
+
+msgid "if closed: +{time}"
+msgstr "se chiuso: +{time}"
+
+msgid "on battery {power}, {time}"
+msgstr "a batteria {power}, {time}"
+
+msgid "from the wall {energy}"
+msgstr "dalla presa {energy}"
+
+msgid "not enough data"
+msgstr "dati insufficienti"
+
+# The BCP 47 tag of your language, for number and date formats.
+msgid "en-US"
+msgstr "it-IT"
+
+msgid "Sure?"
+msgstr "Sicuro?"
+
+msgid "Top energy users"
+msgstr "Chi consuma di più"
+
+msgid "Save energy"
+msgstr "Risparmiare energia"
+
+msgid "Power Saver mode"
+msgstr "Modalità risparmio energetico"
+
+msgid "Dim to {percent}%"
+msgstr "Riduci al {percent}%"
+
+msgid "Energy use by day"
+msgstr "Consumo per giorno"
+
+msgid "Screen brightness {percent}%"
+msgstr "Luminosità dello schermo {percent}%"
+
+msgid "Higher than usual: the usual is {power}"
+msgstr "Più del solito: di norma {power}"
+
+msgid "Battery capacity: {percent}% of new"
+msgstr "Capacità della batteria: {percent}% del nuovo"
+
+msgid "Could not get the app list"
+msgstr "Impossibile ottenere l’elenco delle app"
+
+msgid "Stop"
+msgstr "Ferma"
+
+msgid "Close"
+msgstr "Chiudi"
+
+msgid "Quit"
+msgstr "Termina"
+
+msgid "Docker containers stopped"
+msgstr "Container Docker fermati"
+
+msgid "Start again: {command}"
+msgstr "Riavvia con: {command}"
+
+msgid "{app}: closed"
+msgstr "{app}: chiusa"
+
+msgid "Something went wrong"
+msgstr "Qualcosa è andato storto"
+
+msgid "Docker: {n} container"
+msgid_plural "Docker: {n} containers"
+msgstr[0] "Docker: {n} container"
+msgstr[1] "Docker: {n} container"

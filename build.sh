@@ -4,6 +4,7 @@ set -eu
 cd "$(dirname "$0")"
 version=$(python3 -c 'import json; print(json.load(open("extension/metadata.json"))["version-name"])')
 python3 -B tests/test_helpers.py
+python3 -B tests/test_translations.py
 if command -v node >/dev/null; then node --test tests/format.test.mjs >/dev/null; fi
 
 root=$(mktemp -d)
@@ -12,6 +13,7 @@ chmod 755 "$root"
 ext="$root/usr/share/gnome-shell/extensions/battery-watch@battery-watch"
 install -d "$ext" "$root/DEBIAN" dist
 install -m 644 extension/* "$ext/"
+python3 po/compile.py "$ext/locale"
 install -D -m 755 -t "$root/usr/lib/battery-watch" helper/*
 install -D -m 644 -t "$root/usr/lib/systemd/system" systemd/battery-watch.service
 install -D -m 644 -t "$root/etc/xdg/autostart" autostart/battery-watch-enable.desktop

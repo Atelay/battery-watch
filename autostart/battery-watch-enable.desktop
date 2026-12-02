@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Battery Watch
-Comment=Включает расширение при первом входе после установки
+Comment=Enables the extension at the first login after installation
 Exec=/usr/lib/battery-watch/battery-watch-enable
 TryExec=/usr/lib/battery-watch/battery-watch-enable
 OnlyShowIn=GNOME;

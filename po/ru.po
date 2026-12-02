@@ -1,0 +1,169 @@
+# Russian translation of Battery Watch.
+msgid ""
+msgstr ""
+"Project-Id-Version: battery-watch\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "{n} W"
+msgstr "{n} Вт"
+
+msgid "{m} min"
+msgstr "{m} мин"
+
+msgid "{h} h"
+msgstr "{h} ч"
+
+msgid "{h} h {m} min"
+msgstr "{h} ч {m} мин"
+
+msgid "{n} kWh"
+msgstr "{n} кВт·ч"
+
+msgid "no data"
+msgstr "нет данных"
+
+msgid "measuring…"
+msgstr "измеряю…"
+
+msgid "on mains"
+msgstr "от сети"
+
+msgid "No data"
+msgstr "Нет данных"
+
+msgid "The measuring service is not running. Check it with:"
+msgstr "Служба измерения не запущена. Проверьте:"
+
+msgid "Battery {percent}%"
+msgstr "Батарея {percent}%"
+
+msgid "Measuring…"
+msgstr "Измеряю…"
+
+msgid "About {time} left"
+msgstr "Хватит примерно на {time}"
+
+msgid "Using {power}"
+msgstr "Расход {power}"
+
+msgid "On mains power"
+msgstr "Питание от сети"
+
+msgid "This computer has no processor power sensor,\nso power use is shown only on battery."
+msgstr "На этом компьютере нет датчика мощности процессора,\nпоэтому расход виден только от батареи."
+
+msgid "Charging takes another {power}"
+msgstr "Ещё {power} идёт на зарядку"
+
+msgid "About {power} from the wall"
+msgstr "Из розетки примерно {power}"
+
+msgid "About {energy} from the wall today"
+msgstr "Сегодня из розетки примерно {energy}"
+
+msgid "Rough estimate: run on battery for 5 minutes to refine it"
+msgstr "Оценка грубая: уточнится после 5 минут от батареи"
+
+msgid "Laptop uses ≈ {power}"
+msgstr "Ноутбук расходует ≈ {power}"
+
+msgid "CPU and GPU {cpu}, screen and the rest {rest}"
+msgstr "Процессор и видеокарта {cpu}, экран и остальное {rest}"
+
+msgid "Desktop and display"
+msgstr "Рабочий стол и вывод на экран"
+
+msgid "Desktop background services"
+msgstr "Фоновые службы рабочего стола"
+
+msgid "System"
+msgstr "Система"
+
+msgid "high"
+msgstr "много"
+
+msgid "moderate"
+msgstr "заметно"
+
+msgid "low"
+msgstr "немного"
+
+msgid "almost nothing"
+msgstr "почти ничего"
+
+msgid "if closed: +{time}"
+msgstr "если закрыть: +{time}"
+
+msgid "on battery {power}, {time}"
+msgstr "от батареи {power}, {time}"
+
+msgid "from the wall {energy}"
+msgstr "из розетки {energy}"
+
+msgid "not enough data"
+msgstr "мало данных"
+
+# The BCP 47 tag of your language, for number and date formats.
+msgid "en-US"
+msgstr "ru-RU"
+
+msgid "Sure?"
+msgstr "Точно?"
+
+msgid "Top energy users"
+msgstr "Что расходует больше всего"
+
+msgid "Save energy"
+msgstr "Как сэкономить"
+
+msgid "Power Saver mode"
+msgstr "Режим энергосбережения"
+
+msgid "Dim to {percent}%"
+msgstr "Убавить до {percent}%"
+
+msgid "Energy use by day"
+msgstr "Расход по дням"
+
+msgid "Screen brightness {percent}%"
+msgstr "Яркость экрана {percent}%"
+
+msgid "Higher than usual: the usual is {power}"
+msgstr "Расход выше обычного: обычно {power}"
+
+msgid "Battery capacity: {percent}% of new"
+msgstr "Ёмкость батареи: {percent}% от новой"
+
+msgid "Could not get the app list"
+msgstr "Не удалось получить список программ"
+
+msgid "Stop"
+msgstr "Остановить"
+
+msgid "Close"
+msgstr "Закрыть"
+
+msgid "Quit"
+msgstr "Завершить"
+
+msgid "Docker containers stopped"
+msgstr "Контейнеры Docker остановлены"
+
+msgid "Start again: {command}"
+msgstr "Запустить снова: {command}"
+
+msgid "{app}: closed"
+msgstr "{app}: программа завершена"
+
+msgid "Something went wrong"
+msgstr "Не получилось"
+
+msgid "Docker: {n} container"
+msgid_plural "Docker: {n} containers"
+msgstr[0] "Docker: {n} контейнер"
+msgstr[1] "Docker: {n} контейнера"
+msgstr[2] "Docker: {n} контейнеров"
